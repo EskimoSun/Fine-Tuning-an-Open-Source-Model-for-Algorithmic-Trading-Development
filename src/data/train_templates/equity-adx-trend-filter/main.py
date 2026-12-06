@@ -13,8 +13,8 @@ class EquityADXTrendFilterAlgorithm(QCAlgorithm):
         self.settings.automatic_indicator_warm_up = True
         self._spy = self.add_equity("SPY")
         self._trend = IndicatorExtensions.minus(
-            self.ema(self._spy, 50, Resolution.DAILY),
-            self.ema(self._spy, 200, Resolution.DAILY)
+            self.ema(self._spy, 50, resolution=Resolution.DAILY),
+            self.ema(self._spy, 200, resolution=Resolution.DAILY)
         )
         # Alternatively, use a manual indicator.
         # self._ema_fast = ExponentialMovingAverage(50)
@@ -24,7 +24,7 @@ class EquityADXTrendFilterAlgorithm(QCAlgorithm):
         # self.warm_up_indicator(self._spy, self._ema_slow, Resolution.DAILY)
         # self.register_indicator(self._spy, self._ema_slow, Resolution.DAILY)
         # self._trend = IndicatorExtensions.minus(self._ema_fast, self._ema_slow)
-        self._adx = self.adx(self._spy, 14, Resolution.DAILY)
+        self._adx = self.adx(self._spy, 14, resolution=Resolution.DAILY)
         # Alternatively, use a manual indicator.
         # self._adx = AverageDirectionalIndex(14)
         # self.warm_up_indicator(self._spy, self._adx, Resolution.DAILY)

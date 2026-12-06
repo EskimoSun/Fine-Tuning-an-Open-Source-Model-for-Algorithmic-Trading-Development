@@ -14,7 +14,7 @@ class DualMomentumAlgorithm(QCAlgorithm):
 
         for ticker in ["SPY", "EFA", "AGG"]:
             equity = self.add_equity(ticker, Resolution.MINUTE)
-            equity.rocp = self.rocp(equity.symbol, 252, Resolution.DAILY)
+            equity.rocp = self.rocp(equity.symbol, 252, resolution=Resolution.DAILY)
             # Alternatively, use a manual indicator.
             # equity.rocp = RateOfChangePercent(252)
             # self.warm_up_indicator(equity, equity.rocp, Resolution.DAILY)

@@ -14,17 +14,17 @@ class EquityDonchianBreakoutTurtleAlgorithm(QCAlgorithm):
         self.settings.automatic_indicator_warm_up = True
         for ticker in ["SPY", "QQQ", "IWM", "EFA", "EEM"]:
             equity = self.add_equity(ticker)
-            equity.entry = self.dch(equity, 20, 20, Resolution.DAILY)
+            equity.entry = self.dch(equity, 20, 20, resolution=Resolution.DAILY)
             # Alternatively, use a manual indicator.
             # equity.entry = DonchianChannel(20, 20)
             # self.warm_up_indicator(equity, equity.entry, Resolution.DAILY)
             # self.register_indicator(equity, equity.entry, Resolution.DAILY)
-            equity.exit = self.dch(equity, 10, 10, Resolution.DAILY)
+            equity.exit = self.dch(equity, 10, 10, resolution=Resolution.DAILY)
             # Alternatively, use a manual indicator.
             # equity.exit = DonchianChannel(10, 10)
             # self.warm_up_indicator(equity, equity.exit, Resolution.DAILY)
             # self.register_indicator(equity, equity.exit, Resolution.DAILY)
-            equity.atr = self.atr(equity, 20, MovingAverageType.SIMPLE, Resolution.DAILY)
+            equity.atr = self.atr(equity, 20, type=MovingAverageType.SIMPLE, resolution=Resolution.DAILY)
             # Alternatively, use a manual indicator.
             # equity.atr = AverageTrueRange(20, MovingAverageType.SIMPLE)
             # self.warm_up_indicator(equity, equity.atr, Resolution.DAILY)

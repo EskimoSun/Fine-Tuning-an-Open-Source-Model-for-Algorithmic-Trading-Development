@@ -11,7 +11,7 @@ class EquityStochasticOscillatorAlgorithm(QCAlgorithm):
         # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.
         self.settings.automatic_indicator_warm_up = True
         self._equity = self.add_equity("IWM")
-        self._stoch = self.sto(self._equity, 14, 3, 3, Resolution.DAILY)
+        self._stoch = self.sto(self._equity, 14, 3, 3, resolution=Resolution.DAILY)
         # Alternatively, use a manual indicator.
         # self._stoch = Stochastic(14, 3, 3)
         # self.warm_up_indicator(self._equity, self._stoch, Resolution.DAILY)

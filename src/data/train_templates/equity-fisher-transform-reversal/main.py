@@ -13,7 +13,7 @@ class FisherTransformAlgorithm(QCAlgorithm):
 
         self._qqq = self.add_equity("QQQ", Resolution.MINUTE)
 
-        self._fisher = self.fish(self._qqq.symbol, 10, Resolution.DAILY)
+        self._fisher = self.fish(self._qqq.symbol, 10, resolution=Resolution.DAILY)
         # Alternatively, use a manual indicator.
         # self._fisher = FisherTransform(10)
         # self.warm_up_indicator(self._qqq, self._fisher, Resolution.DAILY)

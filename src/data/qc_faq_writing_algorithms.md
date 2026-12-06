@@ -1249,7 +1249,7 @@ Docs: <https://www.quantconnect.com/docs/v2/writing-algorithms/consolidating-dat
 
 ### How do I calculate a daily indicator from minute data?
 
-Pass the indicator resolution to the automatic indicator method, such as `self.ema("SPY", 14, Resolution.DAILY)`. LEAN creates a consolidator, registers it for automatic updates, and updates the indicator with the consolidated daily bars. This one-line approach suits static universes.
+Pass the indicator resolution to the automatic indicator method, such as `self.ema("SPY", 14, resolution=Resolution.DAILY)`. LEAN creates a consolidator, registers it for automatic updates, and updates the indicator with the consolidated daily bars. This one-line approach suits static universes.
 
 Docs: <https://www.quantconnect.com/docs/v2/writing-algorithms/consolidating-data/updating-indicators#02-Standard-Indicator-Periods>
 

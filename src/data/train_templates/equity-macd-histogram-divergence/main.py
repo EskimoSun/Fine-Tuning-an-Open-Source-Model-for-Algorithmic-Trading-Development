@@ -11,7 +11,7 @@ class EquityMacdHistogramDivergenceAlgorithm(QCAlgorithm):
         # Add AAPL with daily resolution.
         self._equity = self.add_equity("AAPL")
         # Create MACD indicator with standard parameters.
-        self._macd = self.macd(self._equity, 12, 26, 9, MovingAverageType.EXPONENTIAL, Resolution.DAILY)
+        self._macd = self.macd(self._equity, 12, 26, 9, type=MovingAverageType.EXPONENTIAL, resolution=Resolution.DAILY)
         # Alternatively, use a manual indicator.
         # self._macd = MovingAverageConvergenceDivergence(12, 26, 9, MovingAverageType.EXPONENTIAL)
         # self.register_indicator(self._equity, self._macd, Resolution.DAILY)

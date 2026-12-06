@@ -13,7 +13,7 @@ class EquitiesStaticTemplateAlgorithm(QCAlgorithm):
         self.settings.automatic_indicator_warm_up = True
         for ticker in ["SPY", "QQQ", "IWM"]:
             equity = self.add_equity(ticker)
-            equity.macd = self.macd(equity, 12, 26, 9, MovingAverageType.EXPONENTIAL, Resolution.DAILY)
+            equity.macd = self.macd(equity, 12, 26, 9, type=MovingAverageType.EXPONENTIAL, resolution=Resolution.DAILY)
             # Alternatively, use a manual indicator.
             # equity.macd = MovingAverageConvergenceDivergence(12, 26, 9, MovingAverageType.EXPONENTIAL)
             # self.warm_up_indicator(equity, equity.macd, Resolution.DAILY)
