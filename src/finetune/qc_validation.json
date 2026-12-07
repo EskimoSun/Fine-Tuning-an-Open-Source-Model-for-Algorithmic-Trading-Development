@@ -235,6 +235,13 @@
   "status": "completed",
   "total_orders": "404"
  },
+ "crypto-bollinger-rsi-reversal": {
+  "backtest_id": "3e9c5f6dc2a524f7587675129d69acd0",
+  "checked_at": "2026-12-06T08:48:10+00:00",
+  "error": null,
+  "status": "completed",
+  "total_orders": "14"
+ },
  "crypto-fred-rates-toggle": {
   "backtest_id": "e00176dec4df4af70852ec41d1e12de9",
   "checked_at": "2026-11-08T20:21:16+00:00",
@@ -320,8 +327,8 @@
   "total_orders": "27"
  },
  "equities-static-universe": {
-  "backtest_id": "478787d65424b6b9c18e6a7401632cac",
-  "checked_at": "2026-11-08T20:25:34+00:00",
+  "backtest_id": "54453b34546aec5ee107895648fad84e",
+  "checked_at": "2026-12-06T08:39:42+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "14"
@@ -334,8 +341,8 @@
   "total_orders": "14319"
  },
  "equity-adx-trend-filter": {
-  "backtest_id": "5172f0fdc78217f7a37c2cf6b11d7ad5",
-  "checked_at": "2026-11-08T20:34:32+00:00",
+  "backtest_id": "32f96e3507aeead04fb95390d2694cab",
+  "checked_at": "2026-12-06T08:40:00+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "4"
@@ -348,22 +355,36 @@
   "total_orders": "15"
  },
  "equity-aroon-trend": {
-  "backtest_id": "67c4ae05b52fee2fb1ed658c84179785",
-  "checked_at": "2026-11-08T20:35:18+00:00",
+  "backtest_id": "c94952c9e7f7451da797f971a838ccdb",
+  "checked_at": "2026-12-06T08:40:28+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "6261"
  },
+ "equity-atr-position-sizing-trend": {
+  "backtest_id": "e273e5c8b97d4f13d22007eea197b6df",
+  "checked_at": "2026-12-06T08:48:31+00:00",
+  "error": null,
+  "status": "completed",
+  "total_orders": "171"
+ },
+ "equity-bollinger-squeeze-breakout": {
+  "backtest_id": "b62392c23da87fedd053c60e7d5d72d1",
+  "checked_at": "2026-12-06T08:47:51+00:00",
+  "error": null,
+  "status": "completed",
+  "total_orders": "18"
+ },
  "equity-cci-overbought": {
-  "backtest_id": "82655ca9a64236345b7bc5e6161ce593",
-  "checked_at": "2026-11-08T20:35:38+00:00",
+  "backtest_id": "24ac85b4de7163eaaeb62796addc526f",
+  "checked_at": "2026-12-06T08:40:46+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "79"
  },
  "equity-cmf-money-flow": {
-  "backtest_id": "d6bd09f8351b8d7ea17c4b6ae5571379",
-  "checked_at": "2026-11-08T20:36:00+00:00",
+  "backtest_id": "3b851af9df9a652148ebc7feb4e3512c",
+  "checked_at": "2026-12-06T08:41:08+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "503"
@@ -376,29 +397,29 @@
   "total_orders": "43"
  },
  "equity-donchian-breakout-turtle": {
-  "backtest_id": "dd6e60ef944584f8c194b162a72954e7",
-  "checked_at": "2026-11-08T20:36:38+00:00",
+  "backtest_id": "dab4bc8efdf402264eceae9a19364190",
+  "checked_at": "2026-12-06T08:41:28+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "12"
  },
  "equity-dual-momentum-asset-class": {
-  "backtest_id": "104adbc14d0591d95daef0e6446913e3",
-  "checked_at": "2026-11-08T20:36:58+00:00",
+  "backtest_id": "c9a56b6e3efa4fe608ee73650bd1b08c",
+  "checked_at": "2026-12-06T08:41:49+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "23"
  },
  "equity-fisher-transform-reversal": {
-  "backtest_id": "7124896978f316290a0db1a29c8dc3b9",
-  "checked_at": "2026-11-08T20:37:18+00:00",
+  "backtest_id": "fd79308fa76afae2e9a6d574cbceaa9f",
+  "checked_at": "2026-12-06T08:42:10+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "50"
  },
  "equity-ichimoku-cloud": {
-  "backtest_id": "1ffac7aa406fefdbcf70c9d59099eeea",
-  "checked_at": "2026-11-08T20:37:36+00:00",
+  "backtest_id": "5ef281e856e92e0b209d7d7194e1ce23",
+  "checked_at": "2026-12-06T08:42:29+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "3"
@@ -418,15 +439,15 @@
   "total_orders": "1158"
  },
  "equity-macd-histogram-divergence": {
-  "backtest_id": "0b84b97bf3b296522e74bbf825eb0400",
-  "checked_at": "2026-11-08T20:39:37+00:00",
+  "backtest_id": "ffa4915951459a7099f226d26bfe20a7",
+  "checked_at": "2026-12-06T08:42:44+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "6"
  },
  "equity-obv-divergence": {
-  "backtest_id": "6128de9f4a2bd74358ac00aeb151990b",
-  "checked_at": "2026-11-08T20:39:56+00:00",
+  "backtest_id": "6981ead47f1b5cef5bc73cf2efc2e2fa",
+  "checked_at": "2026-12-06T08:43:05+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "47"
@@ -446,8 +467,8 @@
   "total_orders": "4"
  },
  "equity-parabolic-sar-trailing": {
-  "backtest_id": "95b8e9772d5dd6a9dd57a3698f06ef63",
-  "checked_at": "2026-11-08T20:40:57+00:00",
+  "backtest_id": "d79290244748a62e5a5ef2394ce29426",
+  "checked_at": "2026-12-06T08:43:27+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "17"
@@ -460,15 +481,29 @@
   "total_orders": "11"
  },
  "equity-roc-momentum-rank": {
-  "backtest_id": "a6bc34a9e13f40bf6adabfbce3e610b5",
-  "checked_at": "2026-11-08T20:41:41+00:00",
+  "backtest_id": "3cff1770a968d1f25cbb1a35a89d57cb",
+  "checked_at": "2026-12-06T08:46:27+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "149"
  },
+ "equity-rsi-sector-momentum": {
+  "backtest_id": "76d29f6fbf419f562f75167978ae680c",
+  "checked_at": "2026-12-06T08:47:32+00:00",
+  "error": null,
+  "status": "completed",
+  "total_orders": "225"
+ },
+ "equity-rsi2-pullback-trend": {
+  "backtest_id": "fafdddc033e44fc1237f47087fdff9a6",
+  "checked_at": "2026-12-06T08:47:12+00:00",
+  "error": null,
+  "status": "completed",
+  "total_orders": "45"
+ },
  "equity-stochastic-oscillator": {
-  "backtest_id": "83c6f9c3c000d2382c8454f357f67498",
-  "checked_at": "2026-11-08T20:42:00+00:00",
+  "backtest_id": "72ce0b6c7dc14226e2f6645a3da7d4da",
+  "checked_at": "2026-12-06T08:44:12+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "4"
@@ -495,8 +530,8 @@
   "total_orders": "587"
  },
  "equity-williams-percent-r": {
-  "backtest_id": "f6b5e566cc9fcd506c63952d05b18d1c",
-  "checked_at": "2026-11-08T20:44:14+00:00",
+  "backtest_id": "8d01ffb7768032aa970eddd8b7a07054",
+  "checked_at": "2026-12-06T08:46:54+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "15257"
@@ -514,6 +549,13 @@
   "error": null,
   "status": "completed",
   "total_orders": "3"
+ },
+ "forex-atr-breakout-stop": {
+  "backtest_id": "b8515fd771090c54ad595f171d58a66e",
+  "checked_at": "2026-12-06T08:49:31+00:00",
+  "error": null,
+  "status": "completed",
+  "total_orders": "141"
  },
  "future-options": {
   "backtest_id": "b276fbaad3de327094523ce5bbcb683a",
@@ -565,29 +607,29 @@
   "total_orders": "7869"
  },
  "live-commands-listener": {
-  "backtest_id": "c9a360c1343ababbcf8c0e60c0334f86",
-  "checked_at": "2026-11-08T20:50:57+00:00",
+  "backtest_id": "b2f283b67b2617a4b2508f7647876939",
+  "checked_at": "2026-12-06T08:44:56+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "1"
  },
  "live-notifications-telegram-webhook": {
-  "backtest_id": "3a0829401a17dd357757a12054547ca7",
-  "checked_at": "2026-11-08T20:51:16+00:00",
+  "backtest_id": "1d1ba3b87c885d3a194805c09bdd0340",
+  "checked_at": "2026-12-06T08:45:14+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "0"
  },
  "live-trading-features": {
-  "backtest_id": "1c65c4b197ea709ebdecf445443b6290",
-  "checked_at": "2026-11-08T20:51:34+00:00",
+  "backtest_id": "4f438f792d7ad36fd44d81f2e49a786e",
+  "checked_at": "2026-12-06T08:45:32+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "0"
  },
  "trade-management": {
-  "backtest_id": "6da71bae8e1900f819e8c5b65ca872b0",
-  "checked_at": "2026-11-08T20:51:54+00:00",
+  "backtest_id": "abfe5fc530126eb502a643635e64a570",
+  "checked_at": "2026-12-06T08:45:52+00:00",
   "error": null,
   "status": "completed",
   "total_orders": "6"

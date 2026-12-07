@@ -1,0 +1,284 @@
+{
+  "prompt_id": "equity-sixty-forty-portfolio_v03",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass SixtyForty(QCAlgorithm):\n    _weight_by_symbol: dict[Symbol, float] = {\n        Symbol.create(\"SPY\"): 0.6,\n        Symbol.create(\"TLT\"): 0.4\n    }\n    _drift_threshold = 0.05\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.\n        self.settings.automatic_indicator_warm_up = True\n        for ticker in self._weight_by_symbol:\n            # Minute-resolution data for intraday rebalancing.\n            equity = self.add_equity(ticker)\n            equity.set_filter(0, 1)\n            # Create a 30-bar EMA to estimate the trend direction.\n            equity.ema = self.ema(equity, 30, resolution=Resolution.MINUTE)\n            # Alternatively, use a manual indicator.\n            # equity.ema = ExponentialMovingAverage(30)\n            # self.warm_up_indicator(equity, equity.ema, Resolution.MINUTE)\n            # self.register_indicator(equity, equity.ema, Resolution.MINUTE)\n            self._weight_by_symbol[equity.symbol] = 0.6 if equity.symbol.value.endswith(\"Y\") else 0.4\n        # Add a Scheduled Event to rebalance the portfolio.\n        self.schedule.on(self.date_rules.quarter_start(), self.time_rules.after_market_open(\"SPY\", 1), self._rebalance)\n\n    def _rebalance(self) -> None:\n        for security in self.securities.values():\n            if not security.ema.is_ready:\n                continue\n            # If the trend direction changes, rebalance the portfolio.\n            previous_trend = 1 if security.ema.current.value > security.ema.previous.value else -1\n            current_trend = 1 if security.ema.current.value > security.ema.next.value else -1\n            if previous_trend != current_trend:\n                self.set_holdings(security, self._weight_by_symbol[security.symbol], True)\n```",
+  "generated_at": "2026-12-07T06:15:46.687003+00:00",
+  "has_code": true,
+  "static_findings": [],
+  "note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass SixtyForty(QCAlgorithm):\n    _weight_by_symbol: dict[Symbol, float] = {\n        Symbol.create(\"SPY\"): 0.6,\n        Symbol.create(\"TLT\"): 0.4\n    }\n    _drift_threshold = 0.05\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.\n        self.settings.automatic_indicator_warm_up = True\n        for ticker in self._weight_by_symbol:\n            # Minute-resolution data for intraday rebalancing.\n            equity = self.add_equity(ticker)\n            equity.set_filter(0, 1)\n            # Create a 30-bar EMA to estimate the trend direction.\n            equity.ema = self.ema(equity, 30, resolution=Resolution.MINUTE)\n            # Alternatively, use a manual indicator.\n            # equity.ema = ExponentialMovingAverage(30)\n            # self.warm_up_indicator(equity, equity.ema, Resolution.MINUTE)\n            # self.register_indicator(equity, equity.ema, Resolution.MINUTE)\n            self._weight_by_symbol[equity.symbol] = 0.6 if equity.symbol.value.endswith(\"Y\") else 0.4\n        # Add a Scheduled Event to rebalance the portfolio.\n        self.schedule.on(self.date_rules.quarter_start(), self.time_rules.after_market_open(\"SPY\", 1), self._rebalance)\n\n    def _rebalance(self) -> None:\n        for security in self.securities.values():\n            if not security.ema.is_ready:\n                continue\n            # If the trend direction changes, rebalance the portfolio.\n            previous_trend = 1 if security.ema.current.value > security.ema.previous.value else -1\n            current_trend = 1 if security.ema.current.value > security.ema.next.value else -1\n            if previous_trend != current_trend:\n                self.set_holdings(security, self._weight_by_symbol[security.symbol], True)\n",
+    "source_sha256": "7aa11f72d458a9e40ded2a69d15bf3c5ddb2186b0e9130878e1d81ae28f80f03",
+    "started_at": "2026-12-07T06:38:41.074368+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {},
+    "logs": [],
+    "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+    "project_id": 40595623,
+    "compile_id": "3dbf6dfa4acf73f8db5390ecff110624-33b356cf719480dff1ec9da9ce92236f",
+    "compile_created": {
+      "compileId": "3dbf6dfa4acf73f8db5390ecff110624-33b356cf719480dff1ec9da9ce92236f",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40595623,
+      "signature": "33b356cf719480dff1ec9da9ce92236f",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "3dbf6dfa4acf73f8db5390ecff110624-33b356cf719480dff1ec9da9ce92236f",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40595623, with CompileID: 3dbf6dfa4acf73f8db5390ecff110624-33b356cf719480dff1ec9da9ce92236f, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40595623, with CompileID: 3dbf6dfa4acf73f8db5390ecff110624-33b356cf719480dff1ec9da9ce92236f, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "bcd046409afef4b3a95b400840c8d00b",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "equity-sixty-forty-portfolio_v03",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40595623,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "bcd046409afef4b3a95b400840c8d00b",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 14
+        },
+        "backtestStart": "2026-12-07 06:38:45",
+        "backtestEnd": "2026-12-07 06:38:45",
+        "created": "2026-12-07 06:38:45",
+        "snapshotId": 40595627,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "equity-sixty-forty-portfolio_v03",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40595623,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "bcd046409afef4b3a95b400840c8d00b",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 14
+        },
+        "backtestStart": "2026-12-07 06:38:45",
+        "backtestEnd": "2026-12-07 06:38:45",
+        "created": "2026-12-07 06:38:45",
+        "snapshotId": 40595627,
+        "status": "Runtime Error",
+        "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): Trying to dynamically access a method that does not exist throws a TypeError exception. To prevent the exception, ensure each parameter type matches those required by the create method. Please checkout the API documentation. The expected signature is:\n  create(ticker: str, security_type: SecurityType, market: str, alias: str = None, base_data_type: type = None)\n  at SixtyForty\n    Symbol.create(&quot;SPY&quot;): 0.6,\n    ^^^^^^^^^^^^^^^^^^^^\n in main.py: line 7\n  at \n    class SixtyForty(QCAlgorithm):\n in main.py: line 5\n No method matches given arguments for create: (). The expected signature is:\n  create(ticker: str, security_type: SecurityType, market: str, alias: str = None, base_data_type: type = None) Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): Trying to dynamically access a method that does not exist throws a TypeError exception. To prevent the exception, ensure each parameter type matches those required by the create method. Please checkout the API documentation. The expected signature is:\n  create(ticker: str, security_type: SecurityType, market: str, alias: str = None, base_data_type: type = None)\n  at SixtyForty\n    Symbol.create(&quot;SPY&quot;): 0.6,\n    ^^^^^^^^^^^^^^^^^^^^\n in main.py: line 7\n  at \n    class SixtyForty(QCAlgorithm):\n in main.py: line 5\n No method matches given arguments for create: (). The expected signature is:\n  create(ticker: str, security_type: SecurityType, market: str, alias: str = None, base_data_type: type = None)",
+        "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): Trying to dynamically access a method that does not exist throws a TypeError exception. To prevent the exception, ensure each parameter type matches those required by the create method. Please checkout the API documentation. The expected signature is:\n  create(ticker: str, security_type: SecurityType, market: str, alias: str = None, base_data_type: type = None)\n  at SixtyForty\n    Symbol.create(\"SPY\"): 0.6,\n    ^^^^^^^^^^^^^^^^^^^^\n in main.py: line 7\n  at <module>\n    class SixtyForty(QCAlgorithm):\n in main.py: line 5\n No method matches given arguments for create: (<class 'str'>). The expected signature is:\n  create(ticker: str, security_type: SecurityType, market: str, alias: str = None, base_data_type: type = None)",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null,
+        "serverStatistics": {
+          "CPU Usage": "0.0%",
+          "Used RAM (MB)": "198",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-bcd046409afef4b3a95b400840c8d00b",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:04"
+        }
+      },
+      "success": true
+    },
+    "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): Trying to dynamically access a method that does not exist throws a TypeError exception. To prevent the exception, ensure each parameter type matches those required by the create method. Please checkout the API documentation. The expected signature is:\n  create(ticker: str, security_type: SecurityType, market: str, alias: str = None, base_data_type: type = None)\n  at SixtyForty\n    Symbol.create(&quot;SPY&quot;): 0.6,\n    ^^^^^^^^^^^^^^^^^^^^\n in main.py: line 7\n  at \n    class SixtyForty(QCAlgorithm):\n in main.py: line 5\n No method matches given arguments for create: (). The expected signature is:\n  create(ticker: str, security_type: SecurityType, market: str, alias: str = None, base_data_type: type = None) Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): Trying to dynamically access a method that does not exist throws a TypeError exception. To prevent the exception, ensure each parameter type matches those required by the create method. Please checkout the API documentation. The expected signature is:\n  create(ticker: str, security_type: SecurityType, market: str, alias: str = None, base_data_type: type = None)\n  at SixtyForty\n    Symbol.create(&quot;SPY&quot;): 0.6,\n    ^^^^^^^^^^^^^^^^^^^^\n in main.py: line 7\n  at \n    class SixtyForty(QCAlgorithm):\n in main.py: line 5\n No method matches given arguments for create: (). The expected signature is:\n  create(ticker: str, security_type: SecurityType, market: str, alias: str = None, base_data_type: type = None)",
+    "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): Trying to dynamically access a method that does not exist throws a TypeError exception. To prevent the exception, ensure each parameter type matches those required by the create method. Please checkout the API documentation. The expected signature is:\n  create(ticker: str, security_type: SecurityType, market: str, alias: str = None, base_data_type: type = None)\n  at SixtyForty\n    Symbol.create(\"SPY\"): 0.6,\n    ^^^^^^^^^^^^^^^^^^^^\n in main.py: line 7\n  at <module>\n    class SixtyForty(QCAlgorithm):\n in main.py: line 5\n No method matches given arguments for create: (<class 'str'>). The expected signature is:\n  create(ticker: str, security_type: SecurityType, market: str, alias: str = None, base_data_type: type = None)",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T06:39:27.589034+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "total_orders": null
+}

@@ -10,7 +10,7 @@ class OneCancelOtherExampleAlgorithm(QCAlgorithm):
         # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.
         self.settings.automatic_indicator_warm_up = True
         self._spy = self.add_equity("SPY")
-        self._spy.ema = self.ema(self._spy, 14, Resolution.DAILY)
+        self._spy.ema = self.ema(self._spy, 14, resolution=Resolution.DAILY)
         # Alternatively, use a manual indicator.
         # self._spy.ema = ExponentialMovingAverage(14)
         # self.warm_up_indicator(self._spy, self._spy.ema, Resolution.DAILY)

@@ -10,7 +10,7 @@ class EquityIchimokuCloudAlgorithm(QCAlgorithm):
         self.set_cash(100000)
         self._qqq = self.add_equity("QQQ")
         # Add the IchimokuKinkoHyo indicator.
-        self._ichimoku = self.ichimoku(self._qqq, 9, 26, 52, 26, 26, 52, Resolution.DAILY)
+        self._ichimoku = self.ichimoku(self._qqq, 9, 26, 52, 26, 26, 52, resolution=Resolution.DAILY)
         # Alternatively, use a manual indicator.
         # self._ichimoku = IchimokuKinkoHyo(9, 26, 52, 26, 26, 52)
         # self.register_indicator(self._qqq, self._ichimoku, Resolution.DAILY)

@@ -16,7 +16,7 @@ class LiveTradingFeaturesAlgorithm(QCAlgorithm):
         # Request SPY data to trade.
         self._spy = self.add_equity("SPY")
         # Create an EMA indicator to generate trade signals.
-        self._spy.ema = self.ema(self._spy, 20, Resolution.DAILY)
+        self._spy.ema = self.ema(self._spy, 20, resolution=Resolution.DAILY)
         # Alternatively, use a manual indicator.
         # self._spy.ema = ExponentialMovingAverage(20)
         # self.warm_up_indicator(self._spy, self._spy.ema, Resolution.DAILY)

@@ -1,0 +1,92 @@
+{
+ "built_from": "FT-data-v3 worktree, base commit f6425ac",
+ "train_rows": 1943,
+ "val_rows": 100,
+ "train_plus_test_repairs_rows": 1996,
+ "train_by_source": {
+  "templates (QC templates + handwritten prompts + descriptions + FAQ), excl. new": 1262,
+  "new rsi/bb/atr templates (6 x 11)": 66,
+  "conversations": 6,
+  "stub_records": 569,
+  "repair_records LEAN API (signature/derivatives)": 40
+ },
+ "test_derived_repairs_only_in_train_plus_test_repairs": 53,
+ "calls_rewritten_to_keywords": {
+  "templates_and_faq_train_plus_val": 312,
+  "conversations": 0,
+  "stub_records": 5,
+  "repair_records": 21
+ },
+ "new_templates": [
+  "equity-rsi2-pullback-trend",
+  "equity-rsi-sector-momentum",
+  "equity-bollinger-squeeze-breakout",
+  "crypto-bollinger-rsi-reversal",
+  "equity-atr-position-sizing-trend",
+  "forex-atr-breakout-stop"
+ ],
+ "before_v2_12_05": {
+  "train": {
+   "rows": 1837,
+   "positional_resolution_calls": 303,
+   "positional_resolution_in_rsi_bb_atr": 23,
+   "self_rsi_calls": 3,
+   "self_bb_calls": 13,
+   "self_atr_calls": 36
+  },
+  "val": {
+   "rows": 100,
+   "positional_resolution_calls": 12,
+   "positional_resolution_in_rsi_bb_atr": 0,
+   "self_rsi_calls": 0,
+   "self_bb_calls": 0,
+   "self_atr_calls": 0
+  }
+ },
+ "after_v3": {
+  "train": {
+   "rows": 1943,
+   "positional_resolution_calls": 0,
+   "positional_resolution_in_rsi_bb_atr": 0,
+   "self_rsi_calls": 38,
+   "self_bb_calls": 37,
+   "self_atr_calls": 60
+  },
+  "val": {
+   "rows": 100,
+   "positional_resolution_calls": 0,
+   "positional_resolution_in_rsi_bb_atr": 0,
+   "self_rsi_calls": 0,
+   "self_bb_calls": 0,
+   "self_atr_calls": 0
+  },
+  "train_plus_test_repairs": {
+   "rows": 1996,
+   "positional_resolution_calls": 0,
+   "positional_resolution_in_rsi_bb_atr": 0,
+   "self_rsi_calls": 42,
+   "self_bb_calls": 42,
+   "self_atr_calls": 67
+  }
+ },
+ "build_dataset": {
+  "skipped_not_qc_passed": [
+   "alternative-data",
+   "alternative-data-chain-universe-eodhdupcomingdividends"
+  ],
+  "max_prompt_sim_kept": 0.514,
+  "max_code_sim_kept": 0.486,
+  "dropped_for_similarity": [],
+  "val_templates": [
+   "alternative-data-chain-universe-quivergovernmentcontractuniverse",
+   "alternative-data-chain-universe-smartinsiderintentionuniverse",
+   "cfd",
+   "chained-universe",
+   "crypto-static",
+   "equity-all-weather-portfolio",
+   "equity-dual-momentum-asset-class",
+   "index-options-static",
+   "warmup-template-rolling-window"
+  ]
+ }
+}

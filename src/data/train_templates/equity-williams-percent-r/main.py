@@ -15,7 +15,7 @@ class WilliamsPercentRIWMAlgorithm(QCAlgorithm):
         self._max_hold_days = 5
 
         self._symbol = self.add_equity("IWM", Resolution.MINUTE).symbol
-        self._wmr = self.wilr(self._symbol, 14, Resolution.MINUTE)
+        self._wmr = self.wilr(self._symbol, 14, resolution=Resolution.MINUTE)
         # Alternatively, use a manual indicator.
         # self._wmr = WilliamsPercentR(14)
         # self.warm_up_indicator(self._symbol, self._wmr)

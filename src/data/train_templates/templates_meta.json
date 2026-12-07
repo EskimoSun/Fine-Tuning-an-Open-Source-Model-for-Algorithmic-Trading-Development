@@ -1155,5 +1155,79 @@
    "factor",
    "etf-universe"
   ]
+ },
+ "equity-rsi2-pullback-trend": {
+  "name": "Equity RSI(2) Pullback With Trend Filter",
+  "description": "Buys short SPY pullbacks flagged by a 2-period Wilder RSI below 10 while the close is above the 200-day SMA, and exits when RSI rises above 70 or the trend breaks.",
+  "spec": null,
+  "tags": [
+   "Equity",
+   "indicators",
+   "rsi",
+   "sma",
+   "trend-filter"
+  ]
+ },
+ "equity-rsi-sector-momentum": {
+  "name": "Equity RSI Sector Momentum Rotation",
+  "description": "Rotates weekly into the three SPDR sector ETFs with the highest daily 14-period RSI, holding only those above 50 and moving to cash otherwise.",
+  "spec": null,
+  "tags": [
+   "Equity",
+   "indicators",
+   "rsi",
+   "rotation",
+   "scheduled-event",
+   "portfolio-target"
+  ]
+ },
+ "equity-bollinger-squeeze-breakout": {
+  "name": "Equity Bollinger Squeeze Breakout",
+  "description": "Arms a signal when IWM Bollinger band width hits a 60-day low, buys an upside break of the upper band, and exits below the middle band.",
+  "spec": null,
+  "tags": [
+   "Equity",
+   "indicators",
+   "bollinger-bands",
+   "rolling-window",
+   "breakout"
+  ]
+ },
+ "crypto-bollinger-rsi-reversal": {
+  "name": "Crypto Bollinger RSI Reversal",
+  "description": "Buys BTCUSD on Coinbase when the daily close is below the lower Bollinger band and RSI is under 35, exiting at the middle band or after 10 days.",
+  "spec": null,
+  "tags": [
+   "Crypto",
+   "indicators",
+   "bollinger-bands",
+   "rsi",
+   "mean-reversion"
+  ]
+ },
+ "equity-atr-position-sizing-trend": {
+  "name": "Equity ATR Position Sizing Trend",
+  "description": "Holds QQQ, GLD and TLT when their 50-day EMA is above the 200-day EMA, sizing each so a 2-ATR move risks 1% of the portfolio with a 30% cap, rebalanced weekly.",
+  "spec": null,
+  "tags": [
+   "Equity",
+   "indicators",
+   "atr",
+   "ema",
+   "position-sizing",
+   "portfolio-target"
+  ]
+ },
+ "forex-atr-breakout-stop": {
+  "name": "Forex ATR Breakout With Trailing Stop",
+  "description": "Goes long EURUSD on hourly closes more than 1.5 ATR above a 20-period EMA, trails a 2-ATR stop, and exits on the stop or a close below the EMA.",
+  "spec": null,
+  "tags": [
+   "Forex",
+   "indicators",
+   "atr",
+   "ema",
+   "trailing-stop"
+  ]
  }
 }

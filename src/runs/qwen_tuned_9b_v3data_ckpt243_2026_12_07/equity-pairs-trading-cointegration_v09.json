@@ -1,0 +1,284 @@
+{
+  "prompt_id": "equity-pairs-trading-cointegration_v09",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass EquitiesStaticTemplateAlgorithm(QCAlgorithm):\n    _beta: float = 0\n    _alpha: float = 0\n    _mean: float = 0\n    _std: float = 0\n    _target: float = 0.5\n    _hold_days: int = 3\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.\n        self.settings.automatic_indicator_warm_up = True\n        self._ko = self.add_equity(\"KO\", Resolution.MINUTE)\n        self._pep = self.add_equity(\"PEP\", Resolution.MINUTE)\n        self._pair = Pair(self._ko, self._pep)\n        self._pair.rolling_correlation(60, resolution=Resolution.DAILY).updated += self._update_correlation\n        self._pair.rolling_beta(60, resolution=Resolution.DAILY).updated += self._update_beta\n        self._pair.rolling_mean(60, resolution=Resolution.DAILY).updated += self._update_mean\n        self._pair.rolling_std(60, resolution=Resolution.DAILY).updated += self._update_std\n        self.schedule.on(\n            self.date_rules.every_day(),\n            self.time_rules.after_market_open(self._ko, 1),\n            self._rebalance\n        )\n\n    def _update_correlation(self, correlation: RollingCorrelation) -> None:\n        self._beta = correlation.current.value\n\n    def _update_beta(self, beta: RollingBeta) -> None:\n        self._beta = beta.current.value\n\n    def _update_mean(self, mean: RollingWindow[T]) -> None:\n        self._mean = mean.current.value\n\n    def _update_std(self, std: RollingWindow[T]) -> None:\n        self._std = std.current.value\n\n    def _rebalance(self) -> None:\n        if not self._pair.is_ready:\n            return\n        price = self._pair.price\n        z_score = (price - self._mean) / self._std if self._std else 0\n        if not self._pair.invested and z_score < -2:\n            self._pair.set_holdings(self._target, -self._target)\n        elif self._pair.invested and z_score > 2:\n            self._pair.set_holdings(-self._target, self._target)\n        elif self._pair.invested and abs(z_score) < 0.5:\n            self.liquidate()\n```",
+  "generated_at": "2026-12-07T06:18:02.493573+00:00",
+  "has_code": true,
+  "static_findings": [],
+  "note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass EquitiesStaticTemplateAlgorithm(QCAlgorithm):\n    _beta: float = 0\n    _alpha: float = 0\n    _mean: float = 0\n    _std: float = 0\n    _target: float = 0.5\n    _hold_days: int = 3\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.\n        self.settings.automatic_indicator_warm_up = True\n        self._ko = self.add_equity(\"KO\", Resolution.MINUTE)\n        self._pep = self.add_equity(\"PEP\", Resolution.MINUTE)\n        self._pair = Pair(self._ko, self._pep)\n        self._pair.rolling_correlation(60, resolution=Resolution.DAILY).updated += self._update_correlation\n        self._pair.rolling_beta(60, resolution=Resolution.DAILY).updated += self._update_beta\n        self._pair.rolling_mean(60, resolution=Resolution.DAILY).updated += self._update_mean\n        self._pair.rolling_std(60, resolution=Resolution.DAILY).updated += self._update_std\n        self.schedule.on(\n            self.date_rules.every_day(),\n            self.time_rules.after_market_open(self._ko, 1),\n            self._rebalance\n        )\n\n    def _update_correlation(self, correlation: RollingCorrelation) -> None:\n        self._beta = correlation.current.value\n\n    def _update_beta(self, beta: RollingBeta) -> None:\n        self._beta = beta.current.value\n\n    def _update_mean(self, mean: RollingWindow[T]) -> None:\n        self._mean = mean.current.value\n\n    def _update_std(self, std: RollingWindow[T]) -> None:\n        self._std = std.current.value\n\n    def _rebalance(self) -> None:\n        if not self._pair.is_ready:\n            return\n        price = self._pair.price\n        z_score = (price - self._mean) / self._std if self._std else 0\n        if not self._pair.invested and z_score < -2:\n            self._pair.set_holdings(self._target, -self._target)\n        elif self._pair.invested and z_score > 2:\n            self._pair.set_holdings(-self._target, self._target)\n        elif self._pair.invested and abs(z_score) < 0.5:\n            self.liquidate()\n",
+    "source_sha256": "3222ce858b75a12a6d2de5be57bba3ffc9a93895fe18084f955b4e4b1eba7962",
+    "started_at": "2026-12-07T06:59:42.243967+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {},
+    "logs": [],
+    "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+    "project_id": 40596464,
+    "compile_id": "aacc20f7728ebedf732e29c4cb190068-1538c4e6b2918fd14f34ef1c100f4253",
+    "compile_created": {
+      "compileId": "aacc20f7728ebedf732e29c4cb190068-1538c4e6b2918fd14f34ef1c100f4253",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40596464,
+      "signature": "1538c4e6b2918fd14f34ef1c100f4253",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "aacc20f7728ebedf732e29c4cb190068-1538c4e6b2918fd14f34ef1c100f4253",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40596464, with CompileID: aacc20f7728ebedf732e29c4cb190068-1538c4e6b2918fd14f34ef1c100f4253, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40596464, with CompileID: aacc20f7728ebedf732e29c4cb190068-1538c4e6b2918fd14f34ef1c100f4253, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "79490ac80bddaa7dce37bcba06445c1e",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "equity-pairs-trading-cointegration_v09",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596464,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "79490ac80bddaa7dce37bcba06445c1e",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 21
+        },
+        "backtestStart": "2026-12-07 06:59:46",
+        "backtestEnd": "2026-12-07 06:59:46",
+        "created": "2026-12-07 06:59:46",
+        "snapshotId": 40596465,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "equity-pairs-trading-cointegration_v09",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596464,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "79490ac80bddaa7dce37bcba06445c1e",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 21
+        },
+        "backtestStart": "2026-12-07 06:59:46",
+        "backtestEnd": "2026-12-07 06:59:46",
+        "created": "2026-12-07 06:59:46",
+        "snapshotId": 40596465,
+        "status": "Runtime Error",
+        "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;RollingCorrelation&#039; is not defined\n  at EquitiesStaticTemplateAlgorithm\n    def _update_correlation(self, correlation: RollingCorrelation) -&gt; None:\n                                               ^^^^^^^^^^^^^^^^^^\n in main.py: line 33\n  at \n    class EquitiesStaticTemplateAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;RollingCorrelation&#039; is not defined Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;RollingCorrelation&#039; is not defined\n  at EquitiesStaticTemplateAlgorithm\n    def _update_correlation(self, correlation: RollingCorrelation) -&gt; None:\n                                               ^^^^^^^^^^^^^^^^^^\n in main.py: line 33\n  at \n    class EquitiesStaticTemplateAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;RollingCorrelation&#039; is not defined",
+        "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name 'RollingCorrelation' is not defined\n  at EquitiesStaticTemplateAlgorithm\n    def _update_correlation(self, correlation: RollingCorrelation) -> None:\n                                               ^^^^^^^^^^^^^^^^^^\n in main.py: line 33\n  at <module>\n    class EquitiesStaticTemplateAlgorithm(QCAlgorithm):\n in main.py: line 5\n name 'RollingCorrelation' is not defined",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null,
+        "serverStatistics": {
+          "CPU Usage": "0.0%",
+          "Used RAM (MB)": "214",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-47-79490ac80bddaa7dce37bcba06445c1e",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:01"
+        }
+      },
+      "success": true
+    },
+    "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;RollingCorrelation&#039; is not defined\n  at EquitiesStaticTemplateAlgorithm\n    def _update_correlation(self, correlation: RollingCorrelation) -&gt; None:\n                                               ^^^^^^^^^^^^^^^^^^\n in main.py: line 33\n  at \n    class EquitiesStaticTemplateAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;RollingCorrelation&#039; is not defined Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;RollingCorrelation&#039; is not defined\n  at EquitiesStaticTemplateAlgorithm\n    def _update_correlation(self, correlation: RollingCorrelation) -&gt; None:\n                                               ^^^^^^^^^^^^^^^^^^\n in main.py: line 33\n  at \n    class EquitiesStaticTemplateAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;RollingCorrelation&#039; is not defined",
+    "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name 'RollingCorrelation' is not defined\n  at EquitiesStaticTemplateAlgorithm\n    def _update_correlation(self, correlation: RollingCorrelation) -> None:\n                                               ^^^^^^^^^^^^^^^^^^\n in main.py: line 33\n  at <module>\n    class EquitiesStaticTemplateAlgorithm(QCAlgorithm):\n in main.py: line 5\n name 'RollingCorrelation' is not defined",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T07:00:24.873476+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "total_orders": null
+}

@@ -1,0 +1,309 @@
+{
+  "prompt_id": "equity-momentum-cross-sectional-decile_v08",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass SP500LowVolatilityHighMomentumUniverseAlgorithm(QCAlgorithm):\n    _universe: List[Universe.UniverseElement] = []\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(250000)\n        self.settings.seed_initial_prices = True\n        # Select SPY constituents first, then by fundamental data.\n        self._universe = self.universe.etf(\"SPY\", 100)\n        self.universe.set_filter(self._select_fundamentals)\n        # Schedule daily at 9:31 AM to use today's fundamentals.\n        self.schedule.on(\n            self.date_rules.every_day(\"SPY\"),\n            self.time_rules.at(9, 31, 0),\n            self._rebalance\n        )\n\n    def _select_fundamentals(self, fundamentals: List[Fundamental]) -> List[Universe.UniverseElement]:\n        # Select the 100 SPY constituents with the lowest volatility and highest momentum.\n        def get_score(f: Fundamental) -> float:\n            price = f.price\n            if not (price and price > 0):\n                return 0\n            # Log-return volatility over the past 63 trading days (~3 months).\n            volatility = f.session_volatility(63)\n            if not volatility:\n                return 0\n            # 12-month momentum, raw return (not log-return).\n            momentum = f.total_return(399)\n            if not momentum:\n                return 0\n            # Z-scores to combine volatility (negative is better) and momentum (positive is better).\n            vol_z = (volatility - statistics.mean([x.session_volatility(63) or 0 for x in fundamentals])) / statistics.stdev([x.session_volatility(63) or 0 for x in fundamentals])\n            mom_z = (momentum - statistics.mean([x.total_return(399) or 0 for x in fundamentals])) / statistics.stdev([x.total_return(399) or 0 for x in fundamentals])\n            return -(vol_z + mom_z) / 2\n\n        scored = sorted([{ 'symbol': f.symbol, 'score': get_score(f) } for f in fundamentals], key=lambda x: x['score'])\n        return [Universe.UniverseElement.create(fundamental) for fundamental in sorted([f for f in fundamentals if f.symbol in [x['symbol'] for x in scored[:100]]], key=lambda f: -get_score(f))]\n\n    def _rebalance(self) -> None:\n        if not self._universe:\n            return\n        # Select the 100 SPY constituents with the lowest volatility and highest momentum.\n        targets = [PortfolioTarget(universe_element.symbol, 1 / len(self._universe)) for universe_element in sorted(self._universe, key=lambda x: x.score)[-100:]]\n        self.set_holdings(targets, True)\n```",
+  "generated_at": "2026-12-07T06:16:33.589095+00:00",
+  "has_code": true,
+  "static_findings": [
+    {
+      "code": "PROMPT_MISS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "add_universe"
+    },
+    {
+      "code": "PROMPT_MISS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "252"
+    },
+    {
+      "code": "PROMPT_MISS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "month_start"
+    },
+    {
+      "code": "PROMPT_MISS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "dollar_volume"
+    }
+  ],
+  "note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai; PROMPT_MISS: add_universe; PROMPT_MISS: 252; PROMPT_MISS: month_start; PROMPT_MISS: dollar_volume",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass SP500LowVolatilityHighMomentumUniverseAlgorithm(QCAlgorithm):\n    _universe: List[Universe.UniverseElement] = []\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(250000)\n        self.settings.seed_initial_prices = True\n        # Select SPY constituents first, then by fundamental data.\n        self._universe = self.universe.etf(\"SPY\", 100)\n        self.universe.set_filter(self._select_fundamentals)\n        # Schedule daily at 9:31 AM to use today's fundamentals.\n        self.schedule.on(\n            self.date_rules.every_day(\"SPY\"),\n            self.time_rules.at(9, 31, 0),\n            self._rebalance\n        )\n\n    def _select_fundamentals(self, fundamentals: List[Fundamental]) -> List[Universe.UniverseElement]:\n        # Select the 100 SPY constituents with the lowest volatility and highest momentum.\n        def get_score(f: Fundamental) -> float:\n            price = f.price\n            if not (price and price > 0):\n                return 0\n            # Log-return volatility over the past 63 trading days (~3 months).\n            volatility = f.session_volatility(63)\n            if not volatility:\n                return 0\n            # 12-month momentum, raw return (not log-return).\n            momentum = f.total_return(399)\n            if not momentum:\n                return 0\n            # Z-scores to combine volatility (negative is better) and momentum (positive is better).\n            vol_z = (volatility - statistics.mean([x.session_volatility(63) or 0 for x in fundamentals])) / statistics.stdev([x.session_volatility(63) or 0 for x in fundamentals])\n            mom_z = (momentum - statistics.mean([x.total_return(399) or 0 for x in fundamentals])) / statistics.stdev([x.total_return(399) or 0 for x in fundamentals])\n            return -(vol_z + mom_z) / 2\n\n        scored = sorted([{ 'symbol': f.symbol, 'score': get_score(f) } for f in fundamentals], key=lambda x: x['score'])\n        return [Universe.UniverseElement.create(fundamental) for fundamental in sorted([f for f in fundamentals if f.symbol in [x['symbol'] for x in scored[:100]]], key=lambda f: -get_score(f))]\n\n    def _rebalance(self) -> None:\n        if not self._universe:\n            return\n        # Select the 100 SPY constituents with the lowest volatility and highest momentum.\n        targets = [PortfolioTarget(universe_element.symbol, 1 / len(self._universe)) for universe_element in sorted(self._universe, key=lambda x: x.score)[-100:]]\n        self.set_holdings(targets, True)\n",
+    "source_sha256": "03f3085f65c811b5fa8144ecaab7075570d2b2ecc6aec1503736b176de22b74f",
+    "started_at": "2026-12-07T06:46:11.731419+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {},
+    "logs": [],
+    "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+    "project_id": 40595944,
+    "compile_id": "f480c1a29d5eca12af9f074442fb8e21-6a4f8d95c71a1e3697dae044ec3e8dbd",
+    "compile_created": {
+      "compileId": "f480c1a29d5eca12af9f074442fb8e21-6a4f8d95c71a1e3697dae044ec3e8dbd",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40595944,
+      "signature": "6a4f8d95c71a1e3697dae044ec3e8dbd",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "f480c1a29d5eca12af9f074442fb8e21-6a4f8d95c71a1e3697dae044ec3e8dbd",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40595944, with CompileID: f480c1a29d5eca12af9f074442fb8e21-6a4f8d95c71a1e3697dae044ec3e8dbd, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40595944, with CompileID: f480c1a29d5eca12af9f074442fb8e21-6a4f8d95c71a1e3697dae044ec3e8dbd, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "1b26132bfc34375bffb05a31c21734ce",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "equity-momentum-cross-sectional-decile_v08",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40595944,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "1b26132bfc34375bffb05a31c21734ce",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 25
+        },
+        "backtestStart": "2026-12-07 06:46:15",
+        "backtestEnd": "2026-12-07 06:46:15",
+        "created": "2026-12-07 06:46:15",
+        "snapshotId": 40595947,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "equity-momentum-cross-sectional-decile_v08",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40595944,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "1b26132bfc34375bffb05a31c21734ce",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 25
+        },
+        "backtestStart": "2026-12-07 06:46:15",
+        "backtestEnd": "2026-12-07 06:46:15",
+        "created": "2026-12-07 06:46:15",
+        "snapshotId": 40595947,
+        "status": "Runtime Error",
+        "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): type object &#039;Universe&#039; has no attribute &#039;UniverseElement&#039;\n  at SP500LowVolatilityHighMomentumUniverseAlgorithm\n    _universe: List[Universe.UniverseElement] = []\n                    ^^^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 6\n  at \n    class SP500LowVolatilityHighMomentumUniverseAlgorithm(QCAlgorithm):\n in main.py: line 5\n type object &#039;Universe&#039; has no attribute &#039;UniverseElement&#039; Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): type object &#039;Universe&#039; has no attribute &#039;UniverseElement&#039;\n  at SP500LowVolatilityHighMomentumUniverseAlgorithm\n    _universe: List[Universe.UniverseElement] = []\n                    ^^^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 6\n  at \n    class SP500LowVolatilityHighMomentumUniverseAlgorithm(QCAlgorithm):\n in main.py: line 5\n type object &#039;Universe&#039; has no attribute &#039;UniverseElement&#039;",
+        "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): type object 'Universe' has no attribute 'UniverseElement'\n  at SP500LowVolatilityHighMomentumUniverseAlgorithm\n    _universe: List[Universe.UniverseElement] = []\n                    ^^^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 6\n  at <module>\n    class SP500LowVolatilityHighMomentumUniverseAlgorithm(QCAlgorithm):\n in main.py: line 5\n type object 'Universe' has no attribute 'UniverseElement'",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null,
+        "serverStatistics": {
+          "CPU Usage": "168.6%",
+          "Used RAM (MB)": "234",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-1b26132bfc34375bffb05a31c21734ce",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:05"
+        }
+      },
+      "success": true
+    },
+    "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): type object &#039;Universe&#039; has no attribute &#039;UniverseElement&#039;\n  at SP500LowVolatilityHighMomentumUniverseAlgorithm\n    _universe: List[Universe.UniverseElement] = []\n                    ^^^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 6\n  at \n    class SP500LowVolatilityHighMomentumUniverseAlgorithm(QCAlgorithm):\n in main.py: line 5\n type object &#039;Universe&#039; has no attribute &#039;UniverseElement&#039; Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): type object &#039;Universe&#039; has no attribute &#039;UniverseElement&#039;\n  at SP500LowVolatilityHighMomentumUniverseAlgorithm\n    _universe: List[Universe.UniverseElement] = []\n                    ^^^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 6\n  at \n    class SP500LowVolatilityHighMomentumUniverseAlgorithm(QCAlgorithm):\n in main.py: line 5\n type object &#039;Universe&#039; has no attribute &#039;UniverseElement&#039;",
+    "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): type object 'Universe' has no attribute 'UniverseElement'\n  at SP500LowVolatilityHighMomentumUniverseAlgorithm\n    _universe: List[Universe.UniverseElement] = []\n                    ^^^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 6\n  at <module>\n    class SP500LowVolatilityHighMomentumUniverseAlgorithm(QCAlgorithm):\n in main.py: line 5\n type object 'Universe' has no attribute 'UniverseElement'",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T06:46:57.001804+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "total_orders": null
+}

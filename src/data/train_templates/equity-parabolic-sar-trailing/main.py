@@ -11,7 +11,7 @@ class EquityParabolicSarTrailingTemplateAlgorithm(QCAlgorithm):
         # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.
         self.settings.automatic_indicator_warm_up = True
         self._equity = self.add_equity("SPY")
-        self._psar = self.psar(self._equity, 0.02, 0.02, 0.2, Resolution.DAILY)
+        self._psar = self.psar(self._equity, af_start=0.02, af_increment=0.02, af_max=0.2, resolution=Resolution.DAILY)
         # Alternatively, use a manual indicator.
         # self._psar = ParabolicStopAndReverse(0.02, 0.02, 0.2)
         # self.warm_up_indicator(self._equity, self._psar, Resolution.DAILY)

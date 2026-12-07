@@ -15,7 +15,7 @@ class ChaikinMoneyFlowXlfAlgorithm(QCAlgorithm):
         self.settings.automatic_indicator_warm_up = True
 
         self._xlf = self.add_equity("XLF", Resolution.MINUTE)
-        self._cmf = self.cmf(self._xlf.symbol, 20, Resolution.MINUTE)
+        self._cmf = self.cmf(self._xlf.symbol, 20, resolution=Resolution.MINUTE)
         # Alternatively, use a manual indicator.
         # self._cmf = ChaikinMoneyFlow(20)
         # self.warm_up_indicator(self._xlf, self._cmf)

@@ -18,7 +18,7 @@ class SectorRotationAlgorithm(QCAlgorithm):
         for ticker in tickers:
             # Minute-resolution data, but rank on a daily ROC indicator.
             equity = self.add_equity(ticker)
-            equity.roc = self.roc(equity, 60, Resolution.DAILY)
+            equity.roc = self.roc(equity, 60, resolution=Resolution.DAILY)
             # Alternatively, use a manual indicator.
             # equity.roc = RateOfChange(60)
             # self.warm_up_indicator(equity, equity.roc, Resolution.DAILY)

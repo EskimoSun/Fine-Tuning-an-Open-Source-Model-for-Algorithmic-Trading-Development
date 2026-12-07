@@ -1,0 +1,331 @@
+{
+  "prompt_id": "equity-momentum-cross-sectional-decile_v10",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass ChainedUniverseAlgorithm(QCAlgorithm):\n    _lookback = 252\n    _universe_cap = 100\n    _top_decile_pct = 0.1\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(250000)\n        self.settings.seed_initial_prices = True\n        self.settings.minimum_order_margin_portfolio_percentage = 0\n        self._etf = self.add_equity(\"SPY\", Resolution.MINUTE).symbol\n\n        def first(universe: Universe) -> List[Symbol]:\n            history = self.history([universe, self._etf], self._lookback, Resolution.DAILY)\n            if history.empty:\n                return []\n            return [s for s in universe if self._select_assets(s, history)]\n\n        def _select_assets(symbols: List[Symbol], history: DataFrame) -> List[Symbol]:\n            df = history[symbols + [self._etf]]\n            df = df.dropna().reset_index(drop=True)\n            if len(df) < self._lookback:\n                return []\n            df['MomentumPercent'] = (df['Close'].pct_change(self._lookback) / df['Close'].pct_change(1)).reset_index(drop=True)\n            df = df.sort_values('MomentumPercent', ascending=False).reset_index(drop=True)\n            top_count = max(1, int(len(df) * self._top_decile_pct))\n            return [df.iloc[i].name for i in range(top_count)]\n\n        self._universe = self.add_universe(\n            self.universe.etf(\"SPY\", Resolution.MINUTE),\n            _select_assets,\n            first\n        )\n\n        self.set_warm_up(253, Resolution.DAILY)\n\n        self.schedule.on(\n            self.date_rules.month_start(self._etf),\n            self.time_rules.at(9, 31),\n            self._rebalance\n        )\n\n    def _rebalance(self) -> None:\n        selected = [s for s in self._universe.selected]\n        if not selected:\n            return\n        weight = 1 / len(selected)\n        targets = [PortfolioTarget(symbol, weight) for symbol in selected]\n        self.set_holdings(targets, liquidate_existing_holdings=True)\n```",
+  "generated_at": "2026-12-07T06:16:40.727496+00:00",
+  "has_code": true,
+  "static_findings": [
+    {
+      "code": "PROMPT_MISS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "dollar_volume"
+    }
+  ],
+  "note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: name &#039;DataFrame&#039; is not defined\n  at initialize\n    def _select_assets(symbols: List[Symbol], h; PROMPT_MISS: dollar_volume",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass ChainedUniverseAlgorithm(QCAlgorithm):\n    _lookback = 252\n    _universe_cap = 100\n    _top_decile_pct = 0.1\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(250000)\n        self.settings.seed_initial_prices = True\n        self.settings.minimum_order_margin_portfolio_percentage = 0\n        self._etf = self.add_equity(\"SPY\", Resolution.MINUTE).symbol\n\n        def first(universe: Universe) -> List[Symbol]:\n            history = self.history([universe, self._etf], self._lookback, Resolution.DAILY)\n            if history.empty:\n                return []\n            return [s for s in universe if self._select_assets(s, history)]\n\n        def _select_assets(symbols: List[Symbol], history: DataFrame) -> List[Symbol]:\n            df = history[symbols + [self._etf]]\n            df = df.dropna().reset_index(drop=True)\n            if len(df) < self._lookback:\n                return []\n            df['MomentumPercent'] = (df['Close'].pct_change(self._lookback) / df['Close'].pct_change(1)).reset_index(drop=True)\n            df = df.sort_values('MomentumPercent', ascending=False).reset_index(drop=True)\n            top_count = max(1, int(len(df) * self._top_decile_pct))\n            return [df.iloc[i].name for i in range(top_count)]\n\n        self._universe = self.add_universe(\n            self.universe.etf(\"SPY\", Resolution.MINUTE),\n            _select_assets,\n            first\n        )\n\n        self.set_warm_up(253, Resolution.DAILY)\n\n        self.schedule.on(\n            self.date_rules.month_start(self._etf),\n            self.time_rules.at(9, 31),\n            self._rebalance\n        )\n\n    def _rebalance(self) -> None:\n        selected = [s for s in self._universe.selected]\n        if not selected:\n            return\n        weight = 1 / len(selected)\n        targets = [PortfolioTarget(symbol, weight) for symbol in selected]\n        self.set_holdings(targets, liquidate_existing_holdings=True)\n",
+    "source_sha256": "d0897cda649ee174b0661f7a38ef6fde491a2bbabc29ad9f50f6de608085c7cb",
+    "started_at": "2026-12-07T06:47:14.397076+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {
+      "Equity": "$250,000.00",
+      "Fees": "-$0.00",
+      "Holdings": "$0.00",
+      "Net Profit": "$0.00",
+      "Probabilistic Sharpe Ratio": "0%",
+      "Return": "0.00 %",
+      "Unrealized": "$0.00",
+      "Volume": "$0.00"
+    },
+    "logs": [],
+    "qc_note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: name &#039;DataFrame&#039; is not defined\n  at initialize\n    def _select_assets(symbols: List[Symbol], h",
+    "project_id": 40595986,
+    "compile_id": "8a6b32f4a84fd1bce9f39ff18905fbf8-a59f347c93e66cfa1e376e652758e625",
+    "compile_created": {
+      "compileId": "8a6b32f4a84fd1bce9f39ff18905fbf8-a59f347c93e66cfa1e376e652758e625",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40595986,
+      "signature": "a59f347c93e66cfa1e376e652758e625",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "8a6b32f4a84fd1bce9f39ff18905fbf8-a59f347c93e66cfa1e376e652758e625",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40595986, with CompileID: 8a6b32f4a84fd1bce9f39ff18905fbf8-a59f347c93e66cfa1e376e652758e625, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40595986, with CompileID: 8a6b32f4a84fd1bce9f39ff18905fbf8-a59f347c93e66cfa1e376e652758e625, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "11ffccfcc8ba3dcc27d97ec93d43f62e",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "equity-momentum-cross-sectional-decile_v10",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40595986,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "11ffccfcc8ba3dcc27d97ec93d43f62e",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 15
+        },
+        "backtestStart": "2026-12-07 06:47:18",
+        "backtestEnd": "2026-12-07 06:47:18",
+        "created": "2026-12-07 06:47:18",
+        "snapshotId": 40595990,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "equity-momentum-cross-sectional-decile_v10",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40595986,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "11ffccfcc8ba3dcc27d97ec93d43f62e",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 15
+        },
+        "backtestStart": "2026-12-07 06:47:18",
+        "backtestEnd": "2026-12-07 06:47:18",
+        "created": "2026-12-07 06:47:18",
+        "snapshotId": 40595990,
+        "status": "Runtime Error",
+        "error": "2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: name &#039;DataFrame&#039; is not defined\n  at initialize\n    def _select_assets(symbols: List[Symbol], history: DataFrame) -&gt; List[Symbol]:\n                                                       ^^^^^^^^^\n in main.py: line 24\n name &#039;DataFrame&#039; is not defined",
+        "stacktrace": "name 'DataFrame' is not defined\n  at initialize\n    def _select_assets(symbols: List[Symbol], history: DataFrame) -> List[Symbol]:\n                                                       ^^^^^^^^^\n in main.py: line 24\n name 'DataFrame' is not defined",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {
+          "Equity": "$250,000.00",
+          "Fees": "-$0.00",
+          "Holdings": "$0.00",
+          "Net Profit": "$0.00",
+          "Probabilistic Sharpe Ratio": "0%",
+          "Return": "0.00 %",
+          "Unrealized": "$0.00",
+          "Volume": "$0.00"
+        },
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": [
+          {
+            "name": "PortfolioValueIsNotPositiveAnalysis",
+            "issue": "The portfolio equity dropped to zero or below.",
+            "sample": true,
+            "solutions": [
+              "Add extended market hours or reduce the data resolution to potentially reduce the impact of gaps between bars.",
+              "Reduce position sizes.",
+              "If you disabled margin calls, re-enable them. Margin calls may reduce your holdings enough to avoid the error.",
+              "Investigate if it's a data issue with one of the portfolio holdings that's cause the portfolio value to drop to <= 0."
+            ]
+          },
+          {
+            "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+            "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+            "sample": {
+              "pValue": 0.5
+            },
+            "solutions": [
+              "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+            ]
+          }
+        ],
+        "serverStatistics": {
+          "CPU Usage": "160.8%",
+          "Used RAM (MB)": "259",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-11ffccfcc8ba3dcc27d97ec93d43f62e",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:05"
+        }
+      },
+      "success": true
+    },
+    "error": "2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: name &#039;DataFrame&#039; is not defined\n  at initialize\n    def _select_assets(symbols: List[Symbol], history: DataFrame) -&gt; List[Symbol]:\n                                                       ^^^^^^^^^\n in main.py: line 24\n name &#039;DataFrame&#039; is not defined",
+    "stacktrace": "name 'DataFrame' is not defined\n  at initialize\n    def _select_assets(symbols: List[Symbol], history: DataFrame) -> List[Symbol]:\n                                                       ^^^^^^^^^\n in main.py: line 24\n name 'DataFrame' is not defined",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T06:47:59.954050+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: name &#039;DataFrame&#039; is not defined\n  at initialize\n    def _select_assets(symbols: List[Symbol], h",
+  "total_orders": null
+}
