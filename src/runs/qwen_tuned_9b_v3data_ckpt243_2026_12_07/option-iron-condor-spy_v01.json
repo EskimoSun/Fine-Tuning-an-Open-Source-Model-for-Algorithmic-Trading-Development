@@ -1,0 +1,337 @@
+{
+  "prompt_id": "option-iron-condor-spy_v01",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass OptionChainFullExample(QCAlgorithm):\n    _risk_per_trade = 0.01\n\n    def initialize(self) -> None:\n        self.set_start_date(2024, 9, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.automatic_indicator_warm_up = True\n        self.universe_settings.minimum_time_in_universe = timedelta(0)\n\n        # Warm-up the option contracts as soon as it is added to the algorithm\n        self.settings.seed_initial_prices = True\n\n        # The last Friday of each month is the option expiration wheel.\n        # Set a universe of SPY WEEKLY option contracts expiring on the last Friday of each week.\n        self._option_chain = self.add_option_chain(\"SPY\", lambda u: u.weekly(u.last_friday()))\n\n        # Create a Scheduled Event to scan for trades every day at 9am.\n        self.schedule.on(\n            self.date_rules.every_day(\"SPY\"), \n            self.time_rules.at(9, 0), \n            self._scan_for_trades\n        )\n\n    def _scan_for_trades(self) -> None:\n        if not self._option_chain.selected:\n            return\n\n        # Get all the option contracts in the selected contract range.\n        contracts = sorted([x for x in self._option_chain.selected if x.right == OptionRight.CALL], key=lambda x: x.strike)\n\n        # Get the 2 best contracts with a Delta between 0.3 and 0.7.\n        contracts = contracts[2:4]\n\n        # If we can't find 2 contracts that fit our criteria, don't trade.\n        if len(contracts) < 2:\n            return\n\n        # Get the expiry and strike of the 2 best contracts.\n        expiry = min([x.expiry for x in contracts])\n        strikes = [x.strike for x in contracts]\n\n        # Define the put and call spreads.\n        put_spread = PutSpread(strikes[0], strikes[1], expiry)\n        call_spread = CallSpread(strikes[0], strikes[1], expiry)\n\n        # Define the iron condor.\n        iron_condor = IronCondor(put_spread, call_spread)\n\n        # If we don't have enough capital to cover the worst case loss of the strategy, don't trade.\n        if self.calculate_order_quantity(iron_condor, self._risk_per_trade) == 0:\n            return\n\n        # Place orders for the 4 legs of the iron condor.\n        for contract in [put_spread.lower, put_spread.upper, call_spread.lower, call_spread.upper]:\n            self.buy(contract, self.calculate_order_quantity(iron_condor, self._risk_per_trade))\n```",
+  "generated_at": "2026-12-07T06:18:16.377491+00:00",
+  "has_code": true,
+  "static_findings": [
+    {
+      "code": "UNKNOWN_API",
+      "stage": "static",
+      "severity": "warning",
+      "detail": "add_option_chain"
+    },
+    {
+      "code": "NO_ORDERS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": ""
+    }
+  ],
+  "note": "runtime: 2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;OptionChainFullExample&#039; object has no attribute &#039;add_option_chain&#039; Did you mean: &#0; UNKNOWN_API: add_option_chain; NO_ORDERS",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass OptionChainFullExample(QCAlgorithm):\n    _risk_per_trade = 0.01\n\n    def initialize(self) -> None:\n        self.set_start_date(2024, 9, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.automatic_indicator_warm_up = True\n        self.universe_settings.minimum_time_in_universe = timedelta(0)\n\n        # Warm-up the option contracts as soon as it is added to the algorithm\n        self.settings.seed_initial_prices = True\n\n        # The last Friday of each month is the option expiration wheel.\n        # Set a universe of SPY WEEKLY option contracts expiring on the last Friday of each week.\n        self._option_chain = self.add_option_chain(\"SPY\", lambda u: u.weekly(u.last_friday()))\n\n        # Create a Scheduled Event to scan for trades every day at 9am.\n        self.schedule.on(\n            self.date_rules.every_day(\"SPY\"), \n            self.time_rules.at(9, 0), \n            self._scan_for_trades\n        )\n\n    def _scan_for_trades(self) -> None:\n        if not self._option_chain.selected:\n            return\n\n        # Get all the option contracts in the selected contract range.\n        contracts = sorted([x for x in self._option_chain.selected if x.right == OptionRight.CALL], key=lambda x: x.strike)\n\n        # Get the 2 best contracts with a Delta between 0.3 and 0.7.\n        contracts = contracts[2:4]\n\n        # If we can't find 2 contracts that fit our criteria, don't trade.\n        if len(contracts) < 2:\n            return\n\n        # Get the expiry and strike of the 2 best contracts.\n        expiry = min([x.expiry for x in contracts])\n        strikes = [x.strike for x in contracts]\n\n        # Define the put and call spreads.\n        put_spread = PutSpread(strikes[0], strikes[1], expiry)\n        call_spread = CallSpread(strikes[0], strikes[1], expiry)\n\n        # Define the iron condor.\n        iron_condor = IronCondor(put_spread, call_spread)\n\n        # If we don't have enough capital to cover the worst case loss of the strategy, don't trade.\n        if self.calculate_order_quantity(iron_condor, self._risk_per_trade) == 0:\n            return\n\n        # Place orders for the 4 legs of the iron condor.\n        for contract in [put_spread.lower, put_spread.upper, call_spread.lower, call_spread.upper]:\n            self.buy(contract, self.calculate_order_quantity(iron_condor, self._risk_per_trade))\n",
+    "source_sha256": "ce82ba7132ad898ec8a9e600d989d52a38f8a4a84a4b5481dd874463393808a1",
+    "started_at": "2026-12-07T07:01:10.590339+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {
+      "Equity": "$100,000.00",
+      "Fees": "-$0.00",
+      "Holdings": "$0.00",
+      "Net Profit": "$0.00",
+      "Probabilistic Sharpe Ratio": "0%",
+      "Return": "0.00 %",
+      "Unrealized": "$0.00",
+      "Volume": "$0.00"
+    },
+    "logs": [],
+    "qc_note": "runtime: 2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;OptionChainFullExample&#039; object has no attribute &#039;add_option_chain&#039; Did you mean: &#0",
+    "project_id": 40596514,
+    "compile_id": "b2ea2937a8d1f189c467deaa946ddf2c-a927d3886e71f0e2097190c12ffe4d50",
+    "compile_created": {
+      "compileId": "b2ea2937a8d1f189c467deaa946ddf2c-a927d3886e71f0e2097190c12ffe4d50",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40596514,
+      "signature": "a927d3886e71f0e2097190c12ffe4d50",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "b2ea2937a8d1f189c467deaa946ddf2c-a927d3886e71f0e2097190c12ffe4d50",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40596514, with CompileID: b2ea2937a8d1f189c467deaa946ddf2c-a927d3886e71f0e2097190c12ffe4d50, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40596514, with CompileID: b2ea2937a8d1f189c467deaa946ddf2c-a927d3886e71f0e2097190c12ffe4d50, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "1b74f18be3a4a185e0035a1e148dd421",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "option-iron-condor-spy_v01",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596514,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "1b74f18be3a4a185e0035a1e148dd421",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 11
+        },
+        "backtestStart": "2026-12-07 07:01:14",
+        "backtestEnd": "2026-12-07 07:01:14",
+        "created": "2026-12-07 07:01:14",
+        "snapshotId": 40596518,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "option-iron-condor-spy_v01",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596514,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "1b74f18be3a4a185e0035a1e148dd421",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 11
+        },
+        "backtestStart": "2026-12-07 07:01:14",
+        "backtestEnd": "2026-12-07 07:01:14",
+        "created": "2026-12-07 07:01:14",
+        "snapshotId": 40596518,
+        "status": "Runtime Error",
+        "error": "2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;OptionChainFullExample&#039; object has no attribute &#039;add_option_chain&#039; Did you mean: &#039;add_option&#039;, &#039;add_option_contract&#039;, &#039;option_chain&#039;?\n  at initialize\n    self._option_chain = self.add_option_chain(&quot;SPY&quot;, lambda u: u.weekly(u.last_friday()))\n                         ^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 20\n &#039;OptionChainFullExample&#039; object has no attribute &#039;add_option_chain&#039; Did you mean: &#039;add_option&#039;, &#039;add_option_contract&#039;, &#039;option_chain&#039;?",
+        "stacktrace": "'OptionChainFullExample' object has no attribute 'add_option_chain' Did you mean: 'add_option', 'add_option_contract', 'option_chain'?\n  at initialize\n    self._option_chain = self.add_option_chain(\"SPY\", lambda u: u.weekly(u.last_friday()))\n                         ^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 20\n 'OptionChainFullExample' object has no attribute 'add_option_chain' Did you mean: 'add_option', 'add_option_contract', 'option_chain'?",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {
+          "Equity": "$100,000.00",
+          "Fees": "-$0.00",
+          "Holdings": "$0.00",
+          "Net Profit": "$0.00",
+          "Probabilistic Sharpe Ratio": "0%",
+          "Return": "0.00 %",
+          "Unrealized": "$0.00",
+          "Volume": "$0.00"
+        },
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": [
+          {
+            "name": "PortfolioValueIsNotPositiveAnalysis",
+            "issue": "The portfolio equity dropped to zero or below.",
+            "sample": true,
+            "solutions": [
+              "Add extended market hours or reduce the data resolution to potentially reduce the impact of gaps between bars.",
+              "Reduce position sizes.",
+              "If you disabled margin calls, re-enable them. Margin calls may reduce your holdings enough to avoid the error.",
+              "Investigate if it's a data issue with one of the portfolio holdings that's cause the portfolio value to drop to <= 0."
+            ]
+          },
+          {
+            "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+            "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+            "sample": {
+              "pValue": 0.5
+            },
+            "solutions": [
+              "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+            ]
+          }
+        ],
+        "serverStatistics": {
+          "CPU Usage": "0.0%",
+          "Used RAM (MB)": "249",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-1b74f18be3a4a185e0035a1e148dd421",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:04"
+        }
+      },
+      "success": true
+    },
+    "error": "2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;OptionChainFullExample&#039; object has no attribute &#039;add_option_chain&#039; Did you mean: &#039;add_option&#039;, &#039;add_option_contract&#039;, &#039;option_chain&#039;?\n  at initialize\n    self._option_chain = self.add_option_chain(&quot;SPY&quot;, lambda u: u.weekly(u.last_friday()))\n                         ^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 20\n &#039;OptionChainFullExample&#039; object has no attribute &#039;add_option_chain&#039; Did you mean: &#039;add_option&#039;, &#039;add_option_contract&#039;, &#039;option_chain&#039;?",
+    "stacktrace": "'OptionChainFullExample' object has no attribute 'add_option_chain' Did you mean: 'add_option', 'add_option_contract', 'option_chain'?\n  at initialize\n    self._option_chain = self.add_option_chain(\"SPY\", lambda u: u.weekly(u.last_friday()))\n                         ^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 20\n 'OptionChainFullExample' object has no attribute 'add_option_chain' Did you mean: 'add_option', 'add_option_contract', 'option_chain'?",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T07:01:57.525560+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: 2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;OptionChainFullExample&#039; object has no attribute &#039;add_option_chain&#039; Did you mean: &#0",
+  "total_orders": null
+}

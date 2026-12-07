@@ -1,0 +1,315 @@
+{
+  "prompt_id": "futures_v03",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass EsRollExampleAlgorithm(QCAlgorithm):\n    _es = FuturesSymbol()\n\n    def initialize(self) -> None:\n        self.set_start_date(2024, 9, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.extend_hours = True\n        self._es = self.add_future(FuturesContract.ES, data_mapping_mode=DataMappingMode.OPEN_INTEREST, extended_market_hours=True)\n        self._es.set_filter(lambda u: u.month >= 0 and u.month <= 11)\n        # Using set_filter, the above contract range is a suggestion and the actual contract range\n        # is determined by the backend based on the algorithm's time range and trading signal density.\n        # To use a contract range other than the default, set the contract range manually.\n        self.set_backtest_mode(BacktestMode.LIVE)\n\n    def on_data(self, data: Slice) -> None:\n        if not self._es.invested:\n            self.buy(self._es, 1)\n\n    def on_future_event(self, future_event: FutureEvent) -> None:\n        if future_event.type == FutureEventTypes.ROLLOVER:\n            self.log(f\"Rollover {self._es} -> {future_event.symbol}\")\n            self.rollover(self._es, future_event.symbol)\n```",
+  "generated_at": "2026-12-07T06:20:05.533996+00:00",
+  "has_code": true,
+  "static_findings": [
+    {
+      "code": "UNKNOWN_API",
+      "stage": "static",
+      "severity": "warning",
+      "detail": "rollover, set_backtest_mode"
+    },
+    {
+      "code": "NO_ORDERS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": ""
+    },
+    {
+      "code": "PROMPT_MISS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "sp_500_e_mini"
+    },
+    {
+      "code": "PROMPT_MISS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "mapped"
+    },
+    {
+      "code": "PROMPT_MISS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "symbol_changed / symbolchanged"
+    }
+  ],
+  "note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai; UNKNOWN_API: rollover, set_backtest_mode; NO_ORDERS; PROMPT_MISS: sp_500_e_mini; PROMPT_MISS: mapped; PROMPT_MISS: symbol_changed / symbolchanged",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass EsRollExampleAlgorithm(QCAlgorithm):\n    _es = FuturesSymbol()\n\n    def initialize(self) -> None:\n        self.set_start_date(2024, 9, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.extend_hours = True\n        self._es = self.add_future(FuturesContract.ES, data_mapping_mode=DataMappingMode.OPEN_INTEREST, extended_market_hours=True)\n        self._es.set_filter(lambda u: u.month >= 0 and u.month <= 11)\n        # Using set_filter, the above contract range is a suggestion and the actual contract range\n        # is determined by the backend based on the algorithm's time range and trading signal density.\n        # To use a contract range other than the default, set the contract range manually.\n        self.set_backtest_mode(BacktestMode.LIVE)\n\n    def on_data(self, data: Slice) -> None:\n        if not self._es.invested:\n            self.buy(self._es, 1)\n\n    def on_future_event(self, future_event: FutureEvent) -> None:\n        if future_event.type == FutureEventTypes.ROLLOVER:\n            self.log(f\"Rollover {self._es} -> {future_event.symbol}\")\n            self.rollover(self._es, future_event.symbol)\n",
+    "source_sha256": "5e7fc95ea14ce866b456e477c4b1901d70a284b0a1936960ba442484579ce077",
+    "started_at": "2026-12-07T07:09:16.560768+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {},
+    "logs": [],
+    "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+    "project_id": 40596817,
+    "compile_id": "78e962c650d429b5b73eca86cf54656d-8cf748f9149b56ceb7601b77731ba54c",
+    "compile_created": {
+      "compileId": "78e962c650d429b5b73eca86cf54656d-8cf748f9149b56ceb7601b77731ba54c",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40596817,
+      "signature": "8cf748f9149b56ceb7601b77731ba54c",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "78e962c650d429b5b73eca86cf54656d-8cf748f9149b56ceb7601b77731ba54c",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40596817, with CompileID: 78e962c650d429b5b73eca86cf54656d-8cf748f9149b56ceb7601b77731ba54c, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40596817, with CompileID: 78e962c650d429b5b73eca86cf54656d-8cf748f9149b56ceb7601b77731ba54c, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "4724d5332cb525b5d729c88ba55e5b91",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "futures_v03",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596817,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "4724d5332cb525b5d729c88ba55e5b91",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 0
+        },
+        "backtestStart": "2026-12-07 07:09:20",
+        "backtestEnd": "2026-12-07 07:09:20",
+        "created": "2026-12-07 07:09:20",
+        "snapshotId": 40596822,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "futures_v03",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596817,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "4724d5332cb525b5d729c88ba55e5b91",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 0
+        },
+        "backtestStart": "2026-12-07 07:09:20",
+        "backtestEnd": "2026-12-07 07:09:20",
+        "created": "2026-12-07 07:09:20",
+        "snapshotId": 40596822,
+        "status": "Runtime Error",
+        "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;FuturesSymbol&#039; is not defined\n  at EsRollExampleAlgorithm\n    _es = FuturesSymbol()\n          ^^^^^^^^^^^^^\n in main.py: line 6\n  at \n    class EsRollExampleAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;FuturesSymbol&#039; is not defined Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;FuturesSymbol&#039; is not defined\n  at EsRollExampleAlgorithm\n    _es = FuturesSymbol()\n          ^^^^^^^^^^^^^\n in main.py: line 6\n  at \n    class EsRollExampleAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;FuturesSymbol&#039; is not defined",
+        "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name 'FuturesSymbol' is not defined\n  at EsRollExampleAlgorithm\n    _es = FuturesSymbol()\n          ^^^^^^^^^^^^^\n in main.py: line 6\n  at <module>\n    class EsRollExampleAlgorithm(QCAlgorithm):\n in main.py: line 5\n name 'FuturesSymbol' is not defined",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null,
+        "serverStatistics": {
+          "CPU Usage": "0.0%",
+          "Used RAM (MB)": "224",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-47-4724d5332cb525b5d729c88ba55e5b91",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:01"
+        }
+      },
+      "success": true
+    },
+    "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;FuturesSymbol&#039; is not defined\n  at EsRollExampleAlgorithm\n    _es = FuturesSymbol()\n          ^^^^^^^^^^^^^\n in main.py: line 6\n  at \n    class EsRollExampleAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;FuturesSymbol&#039; is not defined Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;FuturesSymbol&#039; is not defined\n  at EsRollExampleAlgorithm\n    _es = FuturesSymbol()\n          ^^^^^^^^^^^^^\n in main.py: line 6\n  at \n    class EsRollExampleAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;FuturesSymbol&#039; is not defined",
+    "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name 'FuturesSymbol' is not defined\n  at EsRollExampleAlgorithm\n    _es = FuturesSymbol()\n          ^^^^^^^^^^^^^\n in main.py: line 6\n  at <module>\n    class EsRollExampleAlgorithm(QCAlgorithm):\n in main.py: line 5\n name 'FuturesSymbol' is not defined",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T07:09:57.269611+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "total_orders": null
+}

@@ -1,0 +1,331 @@
+{
+  "prompt_id": "equity-pairs-trading-cointegration_v04",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass PairTradingAlgorithm(QCAlgorithm):\n    _z_score_target = 0\n    _z_score_entry_threshold = 2\n    _z_score_exit_threshold = 0.5\n    _max_weight = 0.5\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.\n        self.settings.automatic_indicator_warm_up = True\n        self._ko = self.add_equity(\"KO\", Resolution.DAILY)\n        self._pep = self.add_equity(\"PEP\", Resolution.DAILY)\n        self._z_score = self.z_score(\n            self._ko.symbol,\n            self._pep.symbol,\n            60,\n            resolution=Resolution.DAILY\n        )\n        self._z_score.plot(\"Z-Score\", \"Z-Score\")\n        self._pair_trading_view = self.add_chart(\n            PairTradingChart,\n            [self._ko.symbol, self._pep.symbol, self._z_score.symbol],\n            \"Pair Trading View\",\n            \"Pair Trading\",\n            \"Z-Score\"\n        )\n        self.schedule.on(\n            self.date_rules.week_start(),\n            self.time_rules.after_market_open(self._ko, 1),\n            self._rebalance\n        )\n\n    def _rebalance(self) -> None:\n        if not self._z_score.is_ready:\n            return\n        current_z_score = self._z_score.current.value\n        previous_z_score = self._z_score.previous.value\n        self._pair_trading_view.update(current_z_score)\n        if self.portfolio.invested:\n            if (previous_z_score < self._z_score_target and\n                current_z_score > self._z_score_target and\n                current_z_score < self._z_score_exit_threshold):\n                self.liquidate()\n        elif (abs(current_z_score) > self._z_score_entry_threshold and\n            abs(previous_z_score) < self._z_score_entry_threshold):\n            weight = min(self._max_weight, 1 / (1 + 0.1 * abs(current_z_score)))\n            self.set_holdings(self._ko, weight, True)\n            self.set_holdings(self._pep, -weight, True)\n```",
+  "generated_at": "2026-12-07T06:17:37.757551+00:00",
+  "has_code": true,
+  "static_findings": [
+    {
+      "code": "UNKNOWN_API",
+      "stage": "static",
+      "severity": "warning",
+      "detail": "add_chart, z_score"
+    }
+  ],
+  "note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;PairTradingAlgorithm&#039; object has no attribute &#039;z_score&#039;\n  at initialize\n    self._z_; UNKNOWN_API: add_chart, z_score",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass PairTradingAlgorithm(QCAlgorithm):\n    _z_score_target = 0\n    _z_score_entry_threshold = 2\n    _z_score_exit_threshold = 0.5\n    _max_weight = 0.5\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.\n        self.settings.automatic_indicator_warm_up = True\n        self._ko = self.add_equity(\"KO\", Resolution.DAILY)\n        self._pep = self.add_equity(\"PEP\", Resolution.DAILY)\n        self._z_score = self.z_score(\n            self._ko.symbol,\n            self._pep.symbol,\n            60,\n            resolution=Resolution.DAILY\n        )\n        self._z_score.plot(\"Z-Score\", \"Z-Score\")\n        self._pair_trading_view = self.add_chart(\n            PairTradingChart,\n            [self._ko.symbol, self._pep.symbol, self._z_score.symbol],\n            \"Pair Trading View\",\n            \"Pair Trading\",\n            \"Z-Score\"\n        )\n        self.schedule.on(\n            self.date_rules.week_start(),\n            self.time_rules.after_market_open(self._ko, 1),\n            self._rebalance\n        )\n\n    def _rebalance(self) -> None:\n        if not self._z_score.is_ready:\n            return\n        current_z_score = self._z_score.current.value\n        previous_z_score = self._z_score.previous.value\n        self._pair_trading_view.update(current_z_score)\n        if self.portfolio.invested:\n            if (previous_z_score < self._z_score_target and\n                current_z_score > self._z_score_target and\n                current_z_score < self._z_score_exit_threshold):\n                self.liquidate()\n        elif (abs(current_z_score) > self._z_score_entry_threshold and\n            abs(previous_z_score) < self._z_score_entry_threshold):\n            weight = min(self._max_weight, 1 / (1 + 0.1 * abs(current_z_score)))\n            self.set_holdings(self._ko, weight, True)\n            self.set_holdings(self._pep, -weight, True)\n",
+    "source_sha256": "3935995db8969668cf3f60232b9d499b08f4a136060eea9c39a1728bc1ebdcc7",
+    "started_at": "2026-12-07T06:56:38.859377+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {
+      "Equity": "$100,000.00",
+      "Fees": "-$0.00",
+      "Holdings": "$0.00",
+      "Net Profit": "$0.00",
+      "Probabilistic Sharpe Ratio": "0%",
+      "Return": "0.00 %",
+      "Unrealized": "$0.00",
+      "Volume": "$0.00"
+    },
+    "logs": [],
+    "qc_note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;PairTradingAlgorithm&#039; object has no attribute &#039;z_score&#039;\n  at initialize\n    self._z_",
+    "project_id": 40596374,
+    "compile_id": "86a2bff8a54936192a21623b017a78b7-ce957f684fec5af4af4a0918b5752932",
+    "compile_created": {
+      "compileId": "86a2bff8a54936192a21623b017a78b7-ce957f684fec5af4af4a0918b5752932",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40596374,
+      "signature": "ce957f684fec5af4af4a0918b5752932",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "86a2bff8a54936192a21623b017a78b7-ce957f684fec5af4af4a0918b5752932",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40596374, with CompileID: 86a2bff8a54936192a21623b017a78b7-ce957f684fec5af4af4a0918b5752932, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40596374, with CompileID: 86a2bff8a54936192a21623b017a78b7-ce957f684fec5af4af4a0918b5752932, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "c9d295b8d8a453f88c9883f6daf79977",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "equity-pairs-trading-cointegration_v04",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596374,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "c9d295b8d8a453f88c9883f6daf79977",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 15
+        },
+        "backtestStart": "2026-12-07 06:56:42",
+        "backtestEnd": "2026-12-07 06:56:42",
+        "created": "2026-12-07 06:56:42",
+        "snapshotId": 40596376,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "equity-pairs-trading-cointegration_v04",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596374,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "c9d295b8d8a453f88c9883f6daf79977",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 15
+        },
+        "backtestStart": "2026-12-07 06:56:42",
+        "backtestEnd": "2026-12-07 06:56:42",
+        "created": "2026-12-07 06:56:42",
+        "snapshotId": 40596376,
+        "status": "Runtime Error",
+        "error": "2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;PairTradingAlgorithm&#039; object has no attribute &#039;z_score&#039;\n  at initialize\n    self._z_score = self.z_score(\n                    ^^^^^^^^^^^^\n in main.py: line 20\n &#039;PairTradingAlgorithm&#039; object has no attribute &#039;z_score&#039;",
+        "stacktrace": "'PairTradingAlgorithm' object has no attribute 'z_score'\n  at initialize\n    self._z_score = self.z_score(\n                    ^^^^^^^^^^^^\n in main.py: line 20\n 'PairTradingAlgorithm' object has no attribute 'z_score'",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {
+          "Equity": "$100,000.00",
+          "Fees": "-$0.00",
+          "Holdings": "$0.00",
+          "Net Profit": "$0.00",
+          "Probabilistic Sharpe Ratio": "0%",
+          "Return": "0.00 %",
+          "Unrealized": "$0.00",
+          "Volume": "$0.00"
+        },
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": [
+          {
+            "name": "PortfolioValueIsNotPositiveAnalysis",
+            "issue": "The portfolio equity dropped to zero or below.",
+            "sample": true,
+            "solutions": [
+              "Add extended market hours or reduce the data resolution to potentially reduce the impact of gaps between bars.",
+              "Reduce position sizes.",
+              "If you disabled margin calls, re-enable them. Margin calls may reduce your holdings enough to avoid the error.",
+              "Investigate if it's a data issue with one of the portfolio holdings that's cause the portfolio value to drop to <= 0."
+            ]
+          },
+          {
+            "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+            "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+            "sample": {
+              "pValue": 0.5
+            },
+            "solutions": [
+              "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+            ]
+          }
+        ],
+        "serverStatistics": {
+          "CPU Usage": "0.0%",
+          "Used RAM (MB)": "236",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-c9d295b8d8a453f88c9883f6daf79977",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:04"
+        }
+      },
+      "success": true
+    },
+    "error": "2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;PairTradingAlgorithm&#039; object has no attribute &#039;z_score&#039;\n  at initialize\n    self._z_score = self.z_score(\n                    ^^^^^^^^^^^^\n in main.py: line 20\n &#039;PairTradingAlgorithm&#039; object has no attribute &#039;z_score&#039;",
+    "stacktrace": "'PairTradingAlgorithm' object has no attribute 'z_score'\n  at initialize\n    self._z_score = self.z_score(\n                    ^^^^^^^^^^^^\n in main.py: line 20\n 'PairTradingAlgorithm' object has no attribute 'z_score'",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T06:57:24.563347+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;PairTradingAlgorithm&#039; object has no attribute &#039;z_score&#039;\n  at initialize\n    self._z_",
+  "total_orders": null
+}

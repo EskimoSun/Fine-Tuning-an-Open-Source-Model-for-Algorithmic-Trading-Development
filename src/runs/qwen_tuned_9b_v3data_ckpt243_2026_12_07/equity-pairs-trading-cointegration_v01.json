@@ -1,0 +1,331 @@
+{
+  "prompt_id": "equity-pairs-trading-cointegration_v01",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass CocaCokePepsiPairsTradingAlgorithm(QCAlgorithm):\n    _z_score_lookback = 100\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.\n        self.settings.automatic_indicator_warm_up = True\n        self._cococa = self.add_equity(\"KO\", Resolution.MINUTE)\n        self._pepsi = self.add_equity(\"PEP\", Resolution.MINUTE)\n        self._z_score = self.z_score(\n            self._cococa.symbol,\n            self._pepsi.symbol,\n            self._z_score_lookback,\n            resolution=Resolution.MINUTE\n        )\n        self.plot_indicator(\"Z-Score\", self._z_score)\n        self._mean_price = (self._cococa.price + self._pepsi.price) / 2\n        self._max_z_score = 2.5\n        self._min_z_score = -2.5\n        self._target_percent = 0.5\n        self._duration = timedelta(3)\n        self.schedule.on(\n            self.date_rules.every_day(self._cococa.symbol),\n            self.time_rules.after_market_open(self._cococa.symbol, 1),\n            self._rebalance\n        )\n\n    def _rebalance(self) -> None:\n        if not self._z_score.is_ready:\n            return\n        z_score = self._z_score.current.value\n        price_diff = self._cococa.price - self._pepsi.price\n        if z_score > self._max_z_score and price_diff > 0:\n            self._buy_pepsi()\n        elif z_score < self._min_z_score and price_diff < 0:\n            self._buy_cococa()\n        elif z_score > 0 and price_diff < 0:\n            self._sell_cococa()\n        elif z_score < 0 and price_diff > 0:\n            self._sell_pepsi()\n\n    def _buy_cococa(self) -> None:\n        quantity = self.calculate_order_quantity(self._cococa.symbol, self._target_percent)\n        if quantity > 0:\n            self.market_order(self._cococa.symbol, quantity)\n\n    def _buy_pepsi(self) -> None:\n        quantity = self.calculate_order_quantity(self._pepsi.symbol, self._target_percent)\n        if quantity > 0:\n            self.market_order(self._pepsi.symbol, quantity)\n\n    def _sell_cococa(self) -> None:\n        self.liquidate(self._cococa.symbol, tag=f\"rebalance {self.time}\")\n\n    def _sell_pepsi(self) -> None:\n        self.liquidate(self._pepsi.symbol, tag=f\"rebalance {self.time}\")\n```",
+  "generated_at": "2026-12-07T06:17:23.842232+00:00",
+  "has_code": true,
+  "static_findings": [
+    {
+      "code": "UNKNOWN_API",
+      "stage": "static",
+      "severity": "warning",
+      "detail": "z_score"
+    }
+  ],
+  "note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;CocaCokePepsiPairsTradingAlgorithm&#039; object has no attribute &#039;z_score&#039;\n  at initializ; UNKNOWN_API: z_score",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass CocaCokePepsiPairsTradingAlgorithm(QCAlgorithm):\n    _z_score_lookback = 100\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.\n        self.settings.automatic_indicator_warm_up = True\n        self._cococa = self.add_equity(\"KO\", Resolution.MINUTE)\n        self._pepsi = self.add_equity(\"PEP\", Resolution.MINUTE)\n        self._z_score = self.z_score(\n            self._cococa.symbol,\n            self._pepsi.symbol,\n            self._z_score_lookback,\n            resolution=Resolution.MINUTE\n        )\n        self.plot_indicator(\"Z-Score\", self._z_score)\n        self._mean_price = (self._cococa.price + self._pepsi.price) / 2\n        self._max_z_score = 2.5\n        self._min_z_score = -2.5\n        self._target_percent = 0.5\n        self._duration = timedelta(3)\n        self.schedule.on(\n            self.date_rules.every_day(self._cococa.symbol),\n            self.time_rules.after_market_open(self._cococa.symbol, 1),\n            self._rebalance\n        )\n\n    def _rebalance(self) -> None:\n        if not self._z_score.is_ready:\n            return\n        z_score = self._z_score.current.value\n        price_diff = self._cococa.price - self._pepsi.price\n        if z_score > self._max_z_score and price_diff > 0:\n            self._buy_pepsi()\n        elif z_score < self._min_z_score and price_diff < 0:\n            self._buy_cococa()\n        elif z_score > 0 and price_diff < 0:\n            self._sell_cococa()\n        elif z_score < 0 and price_diff > 0:\n            self._sell_pepsi()\n\n    def _buy_cococa(self) -> None:\n        quantity = self.calculate_order_quantity(self._cococa.symbol, self._target_percent)\n        if quantity > 0:\n            self.market_order(self._cococa.symbol, quantity)\n\n    def _buy_pepsi(self) -> None:\n        quantity = self.calculate_order_quantity(self._pepsi.symbol, self._target_percent)\n        if quantity > 0:\n            self.market_order(self._pepsi.symbol, quantity)\n\n    def _sell_cococa(self) -> None:\n        self.liquidate(self._cococa.symbol, tag=f\"rebalance {self.time}\")\n\n    def _sell_pepsi(self) -> None:\n        self.liquidate(self._pepsi.symbol, tag=f\"rebalance {self.time}\")\n",
+    "source_sha256": "2c0a2905f1283988aebf50d6c0f952d3f4d4a2f247d9f5cc9745383b3fdfaf84",
+    "started_at": "2026-12-07T06:54:21.193985+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {
+      "Equity": "$100,000.00",
+      "Fees": "-$0.00",
+      "Holdings": "$0.00",
+      "Net Profit": "$0.00",
+      "Probabilistic Sharpe Ratio": "0%",
+      "Return": "0.00 %",
+      "Unrealized": "$0.00",
+      "Volume": "$0.00"
+    },
+    "logs": [],
+    "qc_note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;CocaCokePepsiPairsTradingAlgorithm&#039; object has no attribute &#039;z_score&#039;\n  at initializ",
+    "project_id": 40596293,
+    "compile_id": "a3e660ec0ee6c3d34d8659a9c0e75ccc-641ea89df32a403e1ec2299e90204859",
+    "compile_created": {
+      "compileId": "a3e660ec0ee6c3d34d8659a9c0e75ccc-641ea89df32a403e1ec2299e90204859",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40596293,
+      "signature": "641ea89df32a403e1ec2299e90204859",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "a3e660ec0ee6c3d34d8659a9c0e75ccc-641ea89df32a403e1ec2299e90204859",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40596293, with CompileID: a3e660ec0ee6c3d34d8659a9c0e75ccc-641ea89df32a403e1ec2299e90204859, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40596293, with CompileID: a3e660ec0ee6c3d34d8659a9c0e75ccc-641ea89df32a403e1ec2299e90204859, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "50eb3e260ae5a539a6e10be4159b7f72",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "equity-pairs-trading-cointegration_v01",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596293,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "50eb3e260ae5a539a6e10be4159b7f72",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 20
+        },
+        "backtestStart": "2026-12-07 06:54:25",
+        "backtestEnd": "2026-12-07 06:54:25",
+        "created": "2026-12-07 06:54:25",
+        "snapshotId": 40596295,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "equity-pairs-trading-cointegration_v01",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596293,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "50eb3e260ae5a539a6e10be4159b7f72",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 20
+        },
+        "backtestStart": "2026-12-07 06:54:25",
+        "backtestEnd": "2026-12-07 06:54:25",
+        "created": "2026-12-07 06:54:25",
+        "snapshotId": 40596295,
+        "status": "Runtime Error",
+        "error": "2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;CocaCokePepsiPairsTradingAlgorithm&#039; object has no attribute &#039;z_score&#039;\n  at initialize\n    self._z_score = self.z_score(\n                    ^^^^^^^^^^^^\n in main.py: line 17\n &#039;CocaCokePepsiPairsTradingAlgorithm&#039; object has no attribute &#039;z_score&#039;",
+        "stacktrace": "'CocaCokePepsiPairsTradingAlgorithm' object has no attribute 'z_score'\n  at initialize\n    self._z_score = self.z_score(\n                    ^^^^^^^^^^^^\n in main.py: line 17\n 'CocaCokePepsiPairsTradingAlgorithm' object has no attribute 'z_score'",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {
+          "Equity": "$100,000.00",
+          "Fees": "-$0.00",
+          "Holdings": "$0.00",
+          "Net Profit": "$0.00",
+          "Probabilistic Sharpe Ratio": "0%",
+          "Return": "0.00 %",
+          "Unrealized": "$0.00",
+          "Volume": "$0.00"
+        },
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": [
+          {
+            "name": "PortfolioValueIsNotPositiveAnalysis",
+            "issue": "The portfolio equity dropped to zero or below.",
+            "sample": true,
+            "solutions": [
+              "Add extended market hours or reduce the data resolution to potentially reduce the impact of gaps between bars.",
+              "Reduce position sizes.",
+              "If you disabled margin calls, re-enable them. Margin calls may reduce your holdings enough to avoid the error.",
+              "Investigate if it's a data issue with one of the portfolio holdings that's cause the portfolio value to drop to <= 0."
+            ]
+          },
+          {
+            "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+            "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+            "sample": {
+              "pValue": 0.5
+            },
+            "solutions": [
+              "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+            ]
+          }
+        ],
+        "serverStatistics": {
+          "CPU Usage": "0.0%",
+          "Used RAM (MB)": "215",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-50eb3e260ae5a539a6e10be4159b7f72",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:04"
+        }
+      },
+      "success": true
+    },
+    "error": "2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;CocaCokePepsiPairsTradingAlgorithm&#039; object has no attribute &#039;z_score&#039;\n  at initialize\n    self._z_score = self.z_score(\n                    ^^^^^^^^^^^^\n in main.py: line 17\n &#039;CocaCokePepsiPairsTradingAlgorithm&#039; object has no attribute &#039;z_score&#039;",
+    "stacktrace": "'CocaCokePepsiPairsTradingAlgorithm' object has no attribute 'z_score'\n  at initialize\n    self._z_score = self.z_score(\n                    ^^^^^^^^^^^^\n in main.py: line 17\n 'CocaCokePepsiPairsTradingAlgorithm' object has no attribute 'z_score'",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T06:55:06.768295+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;CocaCokePepsiPairsTradingAlgorithm&#039; object has no attribute &#039;z_score&#039;\n  at initializ",
+  "total_orders": null
+}

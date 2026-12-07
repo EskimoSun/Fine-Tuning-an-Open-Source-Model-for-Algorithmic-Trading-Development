@@ -1,0 +1,337 @@
+{
+  "prompt_id": "option-iron-condor-spy_v08",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass OptionChainFullExample(QCAlgorithm):\n    _interest_rate_model = InterestRateProvider()\n    _last_ticket: OrderTicket = None\n\n    def initialize(self) -> None:\n        self.set_start_date(2024, 9, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.automatic_indicator_warm_up = True\n        self._interest_rate_model.warm_up(self)\n        self.add_option(\"SPY\")\n        self.schedule.on(self.date_rules.every(DayOfWeek.MONDAY), self.time_rules.after_market_open(\"SPY\", 1), self._place_orders)\n\n    def _place_orders(self) -> None:\n        if not self._interest_rate_model.is_ready:\n            return\n        chain = self.option_chain(\"SPY\")\n        expiry = min([x for x in chain if x.right == OptionRight.CALL and x.greeks.theoretical_iv])\n        atm_calls = sorted([x for x in chain if x.right == OptionRight.CALL and x.expiry == expiry],\n            key=lambda x: abs(self._get_delta(x)))[:10]\n        atm_puts = sorted([x for x in chain if x.right == OptionRight.PUT and x.expiry == expiry],\n            key=lambda x: abs(self._get_delta(x)))[:10]\n        if not atm_calls or not atm_puts:\n            return\n        strike_call = atm_calls[0].strike\n        strike_put = atm_puts[0].strike\n        delta_target = 0.3\n        iv_floor = 0.4\n        iv_cap = 0.7\n        contracts = self._build_contract_list(chain, expiry, strike_call, strike_put, delta_target, iv_floor, iv_cap)\n        if not contracts:\n            return\n        # We will place orders to achieve the desired delta\n        contract = contracts[0]\n        contract_delta = contract.greeks.delta\n        contract_lot_size = contract.lot_size\n        contract_price = contract.ask\n        contract_weight = contract_delta * contract_price * contract_lot_size\n        portfolio_delta_weight = contract_weight / self.portfolio.total_portfolio_value\n        if portfolio_delta_weight < -0.1:\n            self.market_order(contract, -1)\n        elif portfolio_delta_weight > 0.1:\n            self.market_order(contract, 1)\n        self._last_ticket = self._last_ticket or self.market_order(contract, 1)\n\n    def _get_delta(self, contract: OptionContract) -> float:\n        delta = contract.greeks.delta\n        if delta == 0:\n            # If delta is 0, it means we don't have the option in the risk neutral world\n            # In that case, we can use the mid price delta\n            mid = (contract.ask + contract.bid) / 2\n            delta = OptionRiskNeutralDeltaCalculator(self._interest_rate_model, self._get_dividend_yield(\"SPY\"))(mid)\n        return delta\n\n    def _get_dividend_yield(self, symbol: str) -> float:\n        dividend_yield = DividendYieldModel(symbol)\n        if not dividend_yield.is_ready:\n            self.warm_up_indicator(symbol, dividend_yield)\n        return dividend_yield.current.value\n\n    def _build_contract_list(\n        self,\n        chain: list[OptionContract],\n        expiry: datetime,\n        strike_call: float,\n        strike_put: float,\n        delta_target: float,\n        iv_floor: float,\n        iv_cap: float\n    ) -> list[OptionContract]:\n        contracts = []\n        for contract in chain:\n            if contract.expiry != expiry:\n                continue\n            if contract.strike < strike_put or contract.strike > strike_call:\n                continue\n            mid_price = (contract.ask + contract.bid) / 2\n            if not (iv_floor < OptionRiskNeutralDeltaCalculator(self._interest_rate_model, self._get_dividend_yield(\"SPY\"))(mid_price) < iv_cap):\n                continue\n            contracts.append(contract)\n        contracts = sorted(contracts, key=lambda x: abs(delta_target - self._get_delta(x)))\n        return contracts[:10]\n\n    def on_order_event(self, order_event: OrderEvent) -> None:\n        if order_event.status == OrderStatus.FILLED:\n            self._last_ticket = order_event.ticket\n\n    def on_data(self, slice: Slice) -> None:\n        if self._last_ticket and self._last_ticket.status == OrderStatus.FILLED:\n            self._last_ticket = None\n\n    def on_end_of_algorithm(self) -> None:\n        self.liquidate()\n```",
+  "generated_at": "2026-12-07T06:19:44.963591+00:00",
+  "has_code": true,
+  "static_findings": [
+    {
+      "code": "PROMPT_MISS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "iron_condor / iron condor"
+    },
+    {
+      "code": "PROMPT_MISS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "friday"
+    }
+  ],
+  "note": "runtime: 2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;InterestRateProvider&#039; object has no attribute &#039;warm_up&#039;\n  at initialize\n    self._in; PROMPT_MISS: iron_condor / iron condor; PROMPT_MISS: friday",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass OptionChainFullExample(QCAlgorithm):\n    _interest_rate_model = InterestRateProvider()\n    _last_ticket: OrderTicket = None\n\n    def initialize(self) -> None:\n        self.set_start_date(2024, 9, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.automatic_indicator_warm_up = True\n        self._interest_rate_model.warm_up(self)\n        self.add_option(\"SPY\")\n        self.schedule.on(self.date_rules.every(DayOfWeek.MONDAY), self.time_rules.after_market_open(\"SPY\", 1), self._place_orders)\n\n    def _place_orders(self) -> None:\n        if not self._interest_rate_model.is_ready:\n            return\n        chain = self.option_chain(\"SPY\")\n        expiry = min([x for x in chain if x.right == OptionRight.CALL and x.greeks.theoretical_iv])\n        atm_calls = sorted([x for x in chain if x.right == OptionRight.CALL and x.expiry == expiry],\n            key=lambda x: abs(self._get_delta(x)))[:10]\n        atm_puts = sorted([x for x in chain if x.right == OptionRight.PUT and x.expiry == expiry],\n            key=lambda x: abs(self._get_delta(x)))[:10]\n        if not atm_calls or not atm_puts:\n            return\n        strike_call = atm_calls[0].strike\n        strike_put = atm_puts[0].strike\n        delta_target = 0.3\n        iv_floor = 0.4\n        iv_cap = 0.7\n        contracts = self._build_contract_list(chain, expiry, strike_call, strike_put, delta_target, iv_floor, iv_cap)\n        if not contracts:\n            return\n        # We will place orders to achieve the desired delta\n        contract = contracts[0]\n        contract_delta = contract.greeks.delta\n        contract_lot_size = contract.lot_size\n        contract_price = contract.ask\n        contract_weight = contract_delta * contract_price * contract_lot_size\n        portfolio_delta_weight = contract_weight / self.portfolio.total_portfolio_value\n        if portfolio_delta_weight < -0.1:\n            self.market_order(contract, -1)\n        elif portfolio_delta_weight > 0.1:\n            self.market_order(contract, 1)\n        self._last_ticket = self._last_ticket or self.market_order(contract, 1)\n\n    def _get_delta(self, contract: OptionContract) -> float:\n        delta = contract.greeks.delta\n        if delta == 0:\n            # If delta is 0, it means we don't have the option in the risk neutral world\n            # In that case, we can use the mid price delta\n            mid = (contract.ask + contract.bid) / 2\n            delta = OptionRiskNeutralDeltaCalculator(self._interest_rate_model, self._get_dividend_yield(\"SPY\"))(mid)\n        return delta\n\n    def _get_dividend_yield(self, symbol: str) -> float:\n        dividend_yield = DividendYieldModel(symbol)\n        if not dividend_yield.is_ready:\n            self.warm_up_indicator(symbol, dividend_yield)\n        return dividend_yield.current.value\n\n    def _build_contract_list(\n        self,\n        chain: list[OptionContract],\n        expiry: datetime,\n        strike_call: float,\n        strike_put: float,\n        delta_target: float,\n        iv_floor: float,\n        iv_cap: float\n    ) -> list[OptionContract]:\n        contracts = []\n        for contract in chain:\n            if contract.expiry != expiry:\n                continue\n            if contract.strike < strike_put or contract.strike > strike_call:\n                continue\n            mid_price = (contract.ask + contract.bid) / 2\n            if not (iv_floor < OptionRiskNeutralDeltaCalculator(self._interest_rate_model, self._get_dividend_yield(\"SPY\"))(mid_price) < iv_cap):\n                continue\n            contracts.append(contract)\n        contracts = sorted(contracts, key=lambda x: abs(delta_target - self._get_delta(x)))\n        return contracts[:10]\n\n    def on_order_event(self, order_event: OrderEvent) -> None:\n        if order_event.status == OrderStatus.FILLED:\n            self._last_ticket = order_event.ticket\n\n    def on_data(self, slice: Slice) -> None:\n        if self._last_ticket and self._last_ticket.status == OrderStatus.FILLED:\n            self._last_ticket = None\n\n    def on_end_of_algorithm(self) -> None:\n        self.liquidate()\n",
+    "source_sha256": "71bb75f3a849f9dbc029aa79cd5fccd4bf466d732e60252a1f766b31254e2125",
+    "started_at": "2026-12-07T07:05:18.401112+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {
+      "Equity": "$100,000.00",
+      "Fees": "-$0.00",
+      "Holdings": "$0.00",
+      "Net Profit": "$0.00",
+      "Probabilistic Sharpe Ratio": "0%",
+      "Return": "0.00 %",
+      "Unrealized": "$0.00",
+      "Volume": "$0.00"
+    },
+    "logs": [],
+    "qc_note": "runtime: 2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;InterestRateProvider&#039; object has no attribute &#039;warm_up&#039;\n  at initialize\n    self._in",
+    "project_id": 40596666,
+    "compile_id": "08cb5126d393f99987870a654c3cec2e-2a6ba1d3fa5efd01b386788178f49c24",
+    "compile_created": {
+      "compileId": "08cb5126d393f99987870a654c3cec2e-2a6ba1d3fa5efd01b386788178f49c24",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40596666,
+      "signature": "2a6ba1d3fa5efd01b386788178f49c24",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "08cb5126d393f99987870a654c3cec2e-2a6ba1d3fa5efd01b386788178f49c24",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40596666, with CompileID: 08cb5126d393f99987870a654c3cec2e-2a6ba1d3fa5efd01b386788178f49c24, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40596666, with CompileID: 08cb5126d393f99987870a654c3cec2e-2a6ba1d3fa5efd01b386788178f49c24, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "cba16250cf8fe7424d7c3c1052079b16",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "option-iron-condor-spy_v08",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596666,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "cba16250cf8fe7424d7c3c1052079b16",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 18
+        },
+        "backtestStart": "2026-12-07 07:05:22",
+        "backtestEnd": "2026-12-07 07:05:22",
+        "created": "2026-12-07 07:05:22",
+        "snapshotId": 40596668,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "option-iron-condor-spy_v08",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596666,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "cba16250cf8fe7424d7c3c1052079b16",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 18
+        },
+        "backtestStart": "2026-12-07 07:05:22",
+        "backtestEnd": "2026-12-07 07:05:22",
+        "created": "2026-12-07 07:05:22",
+        "snapshotId": 40596668,
+        "status": "Runtime Error",
+        "error": "2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;InterestRateProvider&#039; object has no attribute &#039;warm_up&#039;\n  at initialize\n    self._interest_rate_model.warm_up(self)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 14\n &#039;InterestRateProvider&#039; object has no attribute &#039;warm_up&#039;",
+        "stacktrace": "'InterestRateProvider' object has no attribute 'warm_up'\n  at initialize\n    self._interest_rate_model.warm_up(self)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 14\n 'InterestRateProvider' object has no attribute 'warm_up'",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {
+          "Equity": "$100,000.00",
+          "Fees": "-$0.00",
+          "Holdings": "$0.00",
+          "Net Profit": "$0.00",
+          "Probabilistic Sharpe Ratio": "0%",
+          "Return": "0.00 %",
+          "Unrealized": "$0.00",
+          "Volume": "$0.00"
+        },
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": [
+          {
+            "name": "PortfolioValueIsNotPositiveAnalysis",
+            "issue": "The portfolio equity dropped to zero or below.",
+            "sample": true,
+            "solutions": [
+              "Add extended market hours or reduce the data resolution to potentially reduce the impact of gaps between bars.",
+              "Reduce position sizes.",
+              "If you disabled margin calls, re-enable them. Margin calls may reduce your holdings enough to avoid the error.",
+              "Investigate if it's a data issue with one of the portfolio holdings that's cause the portfolio value to drop to <= 0."
+            ]
+          },
+          {
+            "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+            "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+            "sample": {
+              "pValue": 0.5
+            },
+            "solutions": [
+              "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+            ]
+          }
+        ],
+        "serverStatistics": {
+          "CPU Usage": "0.0%",
+          "Used RAM (MB)": "302",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-cba16250cf8fe7424d7c3c1052079b16",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:04"
+        }
+      },
+      "success": true
+    },
+    "error": "2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;InterestRateProvider&#039; object has no attribute &#039;warm_up&#039;\n  at initialize\n    self._interest_rate_model.warm_up(self)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 14\n &#039;InterestRateProvider&#039; object has no attribute &#039;warm_up&#039;",
+    "stacktrace": "'InterestRateProvider' object has no attribute 'warm_up'\n  at initialize\n    self._interest_rate_model.warm_up(self)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 14\n 'InterestRateProvider' object has no attribute 'warm_up'",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T07:06:07.029373+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: 2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;InterestRateProvider&#039; object has no attribute &#039;warm_up&#039;\n  at initialize\n    self._in",
+  "total_orders": null
+}

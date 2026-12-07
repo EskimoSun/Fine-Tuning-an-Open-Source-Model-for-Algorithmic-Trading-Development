@@ -1,0 +1,284 @@
+{
+  "prompt_id": "equity-pairs-trading-cointegration_v10",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass EmaCrossPairTradingAlgorithm(QCAlgorithm):\n    _alpha: float = 0\n    _beta: float = 0\n    _spread_mean: float = 0\n    _spread_std: float = 0\n    _state: int = 0  # 0 = neutral, 1 = long, -1 = short\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        # Pair KO and PEP for pair trading\n        self._ko = self.add_equity(\"KO\", Resolution.MINUTE)\n        self._pep = self.add_equity(\"PEP\", Resolution.MINUTE)\n        # Set the session size to 60 since we need at least 60 data points for the session indicator\n        self._ko.session.size = 60\n        self._pep.session.size = 60\n        # Create EMA indicators for the pair\n        self._ema_fast = ExponentialMovingAverage(10)\n        self._ema_slow = ExponentialMovingAverage(30)\n        # Create a session indicator for automatic updates\n        self._session = SessionIndicator(60)\n        # Create a Scheduled Event for manual updates\n        self.schedule.on(self.date_rules.week_start(), self.time_rules.at(9, 31), self._update_model)\n        # Warm up the indicators and session indicator\n        self.set_warm_up(60, Resolution.DAILY)\n        # Attach a data normalizer for standardized residuals\n        self._data_normalizer = DataNormalizer()\n        # Attach a data transform for automatic updates\n        self._data_transform = DataTransform(self._update_model)\n        # Attach an event for when the warm-up period is over\n        self.warm_up_finished += self._on_warm_up_finished\n        # Attach a data processing function for automatic updates\n        self._data_processing_function = self._get_data_processing_function()\n        # Attach a data processing function for manual updates\n        self._update_model()\n\n    def _on_warm_up_finished(self) -> None:\n        self._session.update(self._ko, self._ema_fast, self._ema_slow)\n\n    def _get_data_processing_function(self) -> DataProcessingFunction:\n        def data_processing_function(data: List[TradeBar]) -> TradeBar:\n            # We can assume that only one security will be passed at a time\n            # so we can simply use the value of its close price\n            trade_bar = TradeBar(data[0].time, data[0].symbol, data[0].close, 0, 0, 0)\n            # Update the indicators with the updated trade bar\n            self._session.update(data[0], self._ema_fast, self._ema_slow)\n            # Get the updated alpha, beta, spread mean and spread std\n            alpha, beta, spread_mean, spread_std = self._update_model()\n            # Create and return the normalized price\n            normalized_price = (self._ko.current.value - spread_mean) / spread_std\n            trade_bar.value = normalized_price\n            return trade_bar\n        return data_processing_function\n\n    def _update_model(self) -> tuple[float, float, float, float]:\n        # Get the updated alpha, beta, spread mean and spread std\n        alpha, beta, spread_mean, spread_std = self._linear_regression(self._ko, self._ema_fast, self._ema_slow)\n        # Update the private variables with the updated values\n        self._alpha = alpha\n        self._beta = beta\n        self._spread_mean = spread_mean\n        self._spread_std = spread_std\n        # Return the updated values\n        return alpha, beta, spread_mean, spread_std\n\n    def _linear_regression(self, asset: Security, ema_fast: ExponentialMovingAverage, ema_slow: ExponentialMovingAverage) -> tuple[float, float, float, float]:\n        # Get the updated alpha, beta, spread mean and spread std\n        history = self.history([asset, ema_fast, ema_slow], 60, Resolution.DAILY)\n        # Create a dataframe with the required data\n        df = pd.DataFrame({\n            'X': [x.value for x in history[1].close],\n            'Y': [y.value for y in history[2].close]\n        })\n        # Create and fit the linear regression model\n        linear_model = LinearRegression()\n        linear_model.fit(df['X'], df['Y'])\n        # Get the updated alpha, beta, spread mean and spread std\n        alpha = linear_model.intercept_\n        beta = linear_model.coef_[0]\n        spread = (self._ko.current.value - (alpha + beta * self._pep.current.value))\n        spread_mean = np.mean([x.value for x in history[0].close]) - (alpha + beta * np.mean([x.value for x in history[0].close]))\n        spread_std = np.std([x.value for x in history[0].close]) * np.sqrt(1 + beta**2)\n        # Return the updated values\n        return alpha, beta, spread_mean, spread_std\n\n    def _trade_logic(self) -> None:\n        # Get the updated alpha, beta, spread mean and spread std\n        alpha, beta, spread_mean, spread_std = self._update_model()\n        # Get the updated z-score\n        z_score = (self._ko.current.value - (alpha + beta * self._pep.current.value)) / spread_std\n        # We will buy if the z-score is less than -2 and sell if it is greater than 2\n        if z_score < -2 and self._state != 1:\n            self.set_holdings(self._ko, 0.5)\n            self.set_holdings(self._pep, -0.5)\n            self._state = 1\n        elif z_score > 2 and self._state != -1:\n            self.set_holdings(self._ko, -0.5)\n            self.set_holdings(self._pep, 0.5)\n            self._state = -1\n        # If the z-score is between -2 and 2, we will close our positions\n        elif abs(z_score) < 0.5 and self._state != 0:\n            self.liquidate()\n            self._state = 0\n```",
+  "generated_at": "2026-12-07T06:18:11.924070+00:00",
+  "has_code": true,
+  "static_findings": [],
+  "note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass EmaCrossPairTradingAlgorithm(QCAlgorithm):\n    _alpha: float = 0\n    _beta: float = 0\n    _spread_mean: float = 0\n    _spread_std: float = 0\n    _state: int = 0  # 0 = neutral, 1 = long, -1 = short\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        # Pair KO and PEP for pair trading\n        self._ko = self.add_equity(\"KO\", Resolution.MINUTE)\n        self._pep = self.add_equity(\"PEP\", Resolution.MINUTE)\n        # Set the session size to 60 since we need at least 60 data points for the session indicator\n        self._ko.session.size = 60\n        self._pep.session.size = 60\n        # Create EMA indicators for the pair\n        self._ema_fast = ExponentialMovingAverage(10)\n        self._ema_slow = ExponentialMovingAverage(30)\n        # Create a session indicator for automatic updates\n        self._session = SessionIndicator(60)\n        # Create a Scheduled Event for manual updates\n        self.schedule.on(self.date_rules.week_start(), self.time_rules.at(9, 31), self._update_model)\n        # Warm up the indicators and session indicator\n        self.set_warm_up(60, Resolution.DAILY)\n        # Attach a data normalizer for standardized residuals\n        self._data_normalizer = DataNormalizer()\n        # Attach a data transform for automatic updates\n        self._data_transform = DataTransform(self._update_model)\n        # Attach an event for when the warm-up period is over\n        self.warm_up_finished += self._on_warm_up_finished\n        # Attach a data processing function for automatic updates\n        self._data_processing_function = self._get_data_processing_function()\n        # Attach a data processing function for manual updates\n        self._update_model()\n\n    def _on_warm_up_finished(self) -> None:\n        self._session.update(self._ko, self._ema_fast, self._ema_slow)\n\n    def _get_data_processing_function(self) -> DataProcessingFunction:\n        def data_processing_function(data: List[TradeBar]) -> TradeBar:\n            # We can assume that only one security will be passed at a time\n            # so we can simply use the value of its close price\n            trade_bar = TradeBar(data[0].time, data[0].symbol, data[0].close, 0, 0, 0)\n            # Update the indicators with the updated trade bar\n            self._session.update(data[0], self._ema_fast, self._ema_slow)\n            # Get the updated alpha, beta, spread mean and spread std\n            alpha, beta, spread_mean, spread_std = self._update_model()\n            # Create and return the normalized price\n            normalized_price = (self._ko.current.value - spread_mean) / spread_std\n            trade_bar.value = normalized_price\n            return trade_bar\n        return data_processing_function\n\n    def _update_model(self) -> tuple[float, float, float, float]:\n        # Get the updated alpha, beta, spread mean and spread std\n        alpha, beta, spread_mean, spread_std = self._linear_regression(self._ko, self._ema_fast, self._ema_slow)\n        # Update the private variables with the updated values\n        self._alpha = alpha\n        self._beta = beta\n        self._spread_mean = spread_mean\n        self._spread_std = spread_std\n        # Return the updated values\n        return alpha, beta, spread_mean, spread_std\n\n    def _linear_regression(self, asset: Security, ema_fast: ExponentialMovingAverage, ema_slow: ExponentialMovingAverage) -> tuple[float, float, float, float]:\n        # Get the updated alpha, beta, spread mean and spread std\n        history = self.history([asset, ema_fast, ema_slow], 60, Resolution.DAILY)\n        # Create a dataframe with the required data\n        df = pd.DataFrame({\n            'X': [x.value for x in history[1].close],\n            'Y': [y.value for y in history[2].close]\n        })\n        # Create and fit the linear regression model\n        linear_model = LinearRegression()\n        linear_model.fit(df['X'], df['Y'])\n        # Get the updated alpha, beta, spread mean and spread std\n        alpha = linear_model.intercept_\n        beta = linear_model.coef_[0]\n        spread = (self._ko.current.value - (alpha + beta * self._pep.current.value))\n        spread_mean = np.mean([x.value for x in history[0].close]) - (alpha + beta * np.mean([x.value for x in history[0].close]))\n        spread_std = np.std([x.value for x in history[0].close]) * np.sqrt(1 + beta**2)\n        # Return the updated values\n        return alpha, beta, spread_mean, spread_std\n\n    def _trade_logic(self) -> None:\n        # Get the updated alpha, beta, spread mean and spread std\n        alpha, beta, spread_mean, spread_std = self._update_model()\n        # Get the updated z-score\n        z_score = (self._ko.current.value - (alpha + beta * self._pep.current.value)) / spread_std\n        # We will buy if the z-score is less than -2 and sell if it is greater than 2\n        if z_score < -2 and self._state != 1:\n            self.set_holdings(self._ko, 0.5)\n            self.set_holdings(self._pep, -0.5)\n            self._state = 1\n        elif z_score > 2 and self._state != -1:\n            self.set_holdings(self._ko, -0.5)\n            self.set_holdings(self._pep, 0.5)\n            self._state = -1\n        # If the z-score is between -2 and 2, we will close our positions\n        elif abs(z_score) < 0.5 and self._state != 0:\n            self.liquidate()\n            self._state = 0\n",
+    "source_sha256": "a5a67f3c8cbf0cf80fc95c6d92308300b59dd3672ffe036e66824b257e55a9b4",
+    "started_at": "2026-12-07T07:00:24.886227+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {},
+    "logs": [],
+    "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+    "project_id": 40596489,
+    "compile_id": "06c5094a6c7fb51340d42c9064df6d22-db621ae9a72c743dbe349c13dd15ceb9",
+    "compile_created": {
+      "compileId": "06c5094a6c7fb51340d42c9064df6d22-db621ae9a72c743dbe349c13dd15ceb9",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40596489,
+      "signature": "db621ae9a72c743dbe349c13dd15ceb9",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "06c5094a6c7fb51340d42c9064df6d22-db621ae9a72c743dbe349c13dd15ceb9",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40596489, with CompileID: 06c5094a6c7fb51340d42c9064df6d22-db621ae9a72c743dbe349c13dd15ceb9, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40596489, with CompileID: 06c5094a6c7fb51340d42c9064df6d22-db621ae9a72c743dbe349c13dd15ceb9, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "f285649d2e62c9374d954956bab4d7d5",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "equity-pairs-trading-cointegration_v10",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596489,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "f285649d2e62c9374d954956bab4d7d5",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 38
+        },
+        "backtestStart": "2026-12-07 07:00:29",
+        "backtestEnd": "2026-12-07 07:00:29",
+        "created": "2026-12-07 07:00:29",
+        "snapshotId": 40596491,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "equity-pairs-trading-cointegration_v10",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596489,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "f285649d2e62c9374d954956bab4d7d5",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 38
+        },
+        "backtestStart": "2026-12-07 07:00:29",
+        "backtestEnd": "2026-12-07 07:00:29",
+        "created": "2026-12-07 07:00:29",
+        "snapshotId": 40596491,
+        "status": "Runtime Error",
+        "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;DataProcessingFunction&#039; is not defined\n  at EmaCrossPairTradingAlgorithm\n    def _get_data_processing_function(self) -&gt; DataProcessingFunction:\n                                               ^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 45\n  at \n    class EmaCrossPairTradingAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;DataProcessingFunction&#039; is not defined Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;DataProcessingFunction&#039; is not defined\n  at EmaCrossPairTradingAlgorithm\n    def _get_data_processing_function(self) -&gt; DataProcessingFunction:\n                                               ^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 45\n  at \n    class EmaCrossPairTradingAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;DataProcessingFunction&#039; is not defined",
+        "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name 'DataProcessingFunction' is not defined\n  at EmaCrossPairTradingAlgorithm\n    def _get_data_processing_function(self) -> DataProcessingFunction:\n                                               ^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 45\n  at <module>\n    class EmaCrossPairTradingAlgorithm(QCAlgorithm):\n in main.py: line 5\n name 'DataProcessingFunction' is not defined",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null,
+        "serverStatistics": {
+          "CPU Usage": "0.0%",
+          "Used RAM (MB)": "236",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-f285649d2e62c9374d954956bab4d7d5",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:03"
+        }
+      },
+      "success": true
+    },
+    "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;DataProcessingFunction&#039; is not defined\n  at EmaCrossPairTradingAlgorithm\n    def _get_data_processing_function(self) -&gt; DataProcessingFunction:\n                                               ^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 45\n  at \n    class EmaCrossPairTradingAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;DataProcessingFunction&#039; is not defined Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;DataProcessingFunction&#039; is not defined\n  at EmaCrossPairTradingAlgorithm\n    def _get_data_processing_function(self) -&gt; DataProcessingFunction:\n                                               ^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 45\n  at \n    class EmaCrossPairTradingAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;DataProcessingFunction&#039; is not defined",
+    "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name 'DataProcessingFunction' is not defined\n  at EmaCrossPairTradingAlgorithm\n    def _get_data_processing_function(self) -> DataProcessingFunction:\n                                               ^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 45\n  at <module>\n    class EmaCrossPairTradingAlgorithm(QCAlgorithm):\n in main.py: line 5\n name 'DataProcessingFunction' is not defined",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T07:01:10.579243+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "total_orders": null
+}

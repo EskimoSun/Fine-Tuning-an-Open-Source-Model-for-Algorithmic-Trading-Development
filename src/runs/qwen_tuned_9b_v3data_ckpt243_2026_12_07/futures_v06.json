@@ -1,0 +1,331 @@
+{
+  "prompt_id": "futures_v06",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass FutureRollingAlgorithm(QCAlgorithm):\n    _tag = \"rolling\"\n\n    def initialize(self) -> None:\n        self.set_start_date(2024, 9, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.\n        self.settings.automatic_indicator_warm_up = True\n        self._future = self.add_future(\n            Futures.Indices.SP_500_E_MINI,\n            data_mapping_mode=DataMappingMode.LAST_TRADING_DAY,\n            data_normalization_mode=DataNormalizationMode.BACKWARDS_RATIO,\n            contract_depth_offset=0\n        )\n        self._future.set_filter(0, 92)\n        self._future.set_extended_market_hours(True)\n        self.schedule.on(self.date_rules.every_day(self._future), self.time_rules.after_market_open(self._future, 1), self._on_schedule)\n\n    def _on_schedule(self) -> None:\n        if self.portfolio[self._future].invested:\n            self.liquidate(self._future, tag=f\"rolling {self._future.mapped}\")\n        next_month = (self.time + timedelta(30)).month\n        if next_month < 12:\n            target = min(self._future.mapped + 1, Futures.Months[next_month])\n        else:\n            target = Futures.Months[3]\n        self.set_holdings(self._future, 1, tag=f\"rolling {target}\")\n```",
+  "generated_at": "2026-12-07T06:20:12.889017+00:00",
+  "has_code": true,
+  "static_findings": [
+    {
+      "code": "PROMPT_MISS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "symbol_changed / symbolchanged"
+    }
+  ],
+  "note": "runtime: 2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;Future&#039; object has no attribute &#039;set_extended_market_hours&#039;\n  at initialize\n    self; PROMPT_MISS: symbol_changed / symbolchanged",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass FutureRollingAlgorithm(QCAlgorithm):\n    _tag = \"rolling\"\n\n    def initialize(self) -> None:\n        self.set_start_date(2024, 9, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.\n        self.settings.automatic_indicator_warm_up = True\n        self._future = self.add_future(\n            Futures.Indices.SP_500_E_MINI,\n            data_mapping_mode=DataMappingMode.LAST_TRADING_DAY,\n            data_normalization_mode=DataNormalizationMode.BACKWARDS_RATIO,\n            contract_depth_offset=0\n        )\n        self._future.set_filter(0, 92)\n        self._future.set_extended_market_hours(True)\n        self.schedule.on(self.date_rules.every_day(self._future), self.time_rules.after_market_open(self._future, 1), self._on_schedule)\n\n    def _on_schedule(self) -> None:\n        if self.portfolio[self._future].invested:\n            self.liquidate(self._future, tag=f\"rolling {self._future.mapped}\")\n        next_month = (self.time + timedelta(30)).month\n        if next_month < 12:\n            target = min(self._future.mapped + 1, Futures.Months[next_month])\n        else:\n            target = Futures.Months[3]\n        self.set_holdings(self._future, 1, tag=f\"rolling {target}\")\n",
+    "source_sha256": "d07659b95bac9400aa9bf2ce676117f933da9f94206cc05eae6c3c3af87f9a7c",
+    "started_at": "2026-12-07T07:11:00.608696+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {
+      "Equity": "$100,000.00",
+      "Fees": "-$0.00",
+      "Holdings": "$0.00",
+      "Net Profit": "$0.00",
+      "Probabilistic Sharpe Ratio": "0%",
+      "Return": "0.00 %",
+      "Unrealized": "$0.00",
+      "Volume": "$0.00"
+    },
+    "logs": [],
+    "qc_note": "runtime: 2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;Future&#039; object has no attribute &#039;set_extended_market_hours&#039;\n  at initialize\n    self",
+    "project_id": 40596888,
+    "compile_id": "bdda2f4ad63f94fae9c85feeb12b7c12-32a63d24dfd811c518b93ceb1d486b20",
+    "compile_created": {
+      "compileId": "bdda2f4ad63f94fae9c85feeb12b7c12-32a63d24dfd811c518b93ceb1d486b20",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40596888,
+      "signature": "32a63d24dfd811c518b93ceb1d486b20",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "bdda2f4ad63f94fae9c85feeb12b7c12-32a63d24dfd811c518b93ceb1d486b20",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40596888, with CompileID: bdda2f4ad63f94fae9c85feeb12b7c12-32a63d24dfd811c518b93ceb1d486b20, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40596888, with CompileID: bdda2f4ad63f94fae9c85feeb12b7c12-32a63d24dfd811c518b93ceb1d486b20, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "e95ec31e67805edb08d2812183666c48",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "futures_v06",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596888,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "e95ec31e67805edb08d2812183666c48",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 13
+        },
+        "backtestStart": "2026-12-07 07:11:04",
+        "backtestEnd": "2026-12-07 07:11:04",
+        "created": "2026-12-07 07:11:04",
+        "snapshotId": 40596890,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "futures_v06",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596888,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "e95ec31e67805edb08d2812183666c48",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 13
+        },
+        "backtestStart": "2026-12-07 07:11:04",
+        "backtestEnd": "2026-12-07 07:11:04",
+        "created": "2026-12-07 07:11:04",
+        "snapshotId": 40596890,
+        "status": "Runtime Error",
+        "error": "2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;Future&#039; object has no attribute &#039;set_extended_market_hours&#039;\n  at initialize\n    self._future.set_extended_market_hours(True)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 21\n &#039;Future&#039; object has no attribute &#039;set_extended_market_hours&#039;",
+        "stacktrace": "'Future' object has no attribute 'set_extended_market_hours'\n  at initialize\n    self._future.set_extended_market_hours(True)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 21\n 'Future' object has no attribute 'set_extended_market_hours'",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {
+          "Equity": "$100,000.00",
+          "Fees": "-$0.00",
+          "Holdings": "$0.00",
+          "Net Profit": "$0.00",
+          "Probabilistic Sharpe Ratio": "0%",
+          "Return": "0.00 %",
+          "Unrealized": "$0.00",
+          "Volume": "$0.00"
+        },
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": [
+          {
+            "name": "PortfolioValueIsNotPositiveAnalysis",
+            "issue": "The portfolio equity dropped to zero or below.",
+            "sample": true,
+            "solutions": [
+              "Add extended market hours or reduce the data resolution to potentially reduce the impact of gaps between bars.",
+              "Reduce position sizes.",
+              "If you disabled margin calls, re-enable them. Margin calls may reduce your holdings enough to avoid the error.",
+              "Investigate if it's a data issue with one of the portfolio holdings that's cause the portfolio value to drop to <= 0."
+            ]
+          },
+          {
+            "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+            "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+            "sample": {
+              "pValue": 0.5
+            },
+            "solutions": [
+              "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+            ]
+          }
+        ],
+        "serverStatistics": {
+          "CPU Usage": "0.0%",
+          "Used RAM (MB)": "252",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-e95ec31e67805edb08d2812183666c48",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:03"
+        }
+      },
+      "success": true
+    },
+    "error": "2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;Future&#039; object has no attribute &#039;set_extended_market_hours&#039;\n  at initialize\n    self._future.set_extended_market_hours(True)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 21\n &#039;Future&#039; object has no attribute &#039;set_extended_market_hours&#039;",
+    "stacktrace": "'Future' object has no attribute 'set_extended_market_hours'\n  at initialize\n    self._future.set_extended_market_hours(True)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 21\n 'Future' object has no attribute 'set_extended_market_hours'",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T07:11:45.994616+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: 2024-09-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;Future&#039; object has no attribute &#039;set_extended_market_hours&#039;\n  at initialize\n    self",
+  "total_orders": null
+}

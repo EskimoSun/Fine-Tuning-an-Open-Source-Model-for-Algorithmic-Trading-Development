@@ -1,0 +1,324 @@
+{
+  "prompt_id": "equity-monthly-roc-rotation_v01",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass MonthlyRotationAlgorithm(QCAlgorithm):\n    _weight = 1 / 5\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.\n        self.settings.automatic_indicator_warm_up = True\n        for ticker in [\"SPY\", \"EFA\", \"EEM\", \"AGG\", \"GLD\"]:\n            # Minute-resolution data, but rank on a daily ROC indicator.\n            equity = self.add_equity(ticker)\n            equity.roc = self.roc(equity, 30, resolution=Resolution.DAILY)\n            # Alternatively, use a manual indicator.\n            # equity.roc = RateOfChange(30)\n            # self.warm_up_indicator(equity, equity.roc, Resolution.DAILY)\n            # self.register_indicator(equity, equity.roc, Resolution.DAILY)\n            self._equities[ticker] = equity\n        self.schedule.on(\n            self.date_rules.month_start(\"SPY\"),\n            self.time_rules.after_market_open(\"SPY\", 1),\n            self._rebalance\n        )\n\n    def _rebalance(self) -> None:\n        for equity in self._equities.values():\n            if not equity.roc.is_ready:\n                continue\n            score = equity.roc.current.value\n            if score < 0:\n                score = 0\n            equity.roc_percentile = PercentileRank(100)\n            equity.roc_percentile.update(score)\n        ranked = sorted(\n            [(equity, equity.roc_percentile.current.value) for equity in self._equities.values()],\n            key=lambda x: x[1],\n            reverse=True\n        )\n        for equity, _ in ranked[:5]:\n            target_weight = min(equity.roc_percentile.current.value * 10, 1) * self._weight\n            self.set_holdings(equity, target_weight)\n```",
+  "generated_at": "2026-12-07T06:15:09.362361+00:00",
+  "has_code": true,
+  "static_findings": [],
+  "note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;MonthlyRotationAlgorithm&#039; object has no attribute &#039;_equities&#039;\n  at initialize\n    se",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass MonthlyRotationAlgorithm(QCAlgorithm):\n    _weight = 1 / 5\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.\n        self.settings.automatic_indicator_warm_up = True\n        for ticker in [\"SPY\", \"EFA\", \"EEM\", \"AGG\", \"GLD\"]:\n            # Minute-resolution data, but rank on a daily ROC indicator.\n            equity = self.add_equity(ticker)\n            equity.roc = self.roc(equity, 30, resolution=Resolution.DAILY)\n            # Alternatively, use a manual indicator.\n            # equity.roc = RateOfChange(30)\n            # self.warm_up_indicator(equity, equity.roc, Resolution.DAILY)\n            # self.register_indicator(equity, equity.roc, Resolution.DAILY)\n            self._equities[ticker] = equity\n        self.schedule.on(\n            self.date_rules.month_start(\"SPY\"),\n            self.time_rules.after_market_open(\"SPY\", 1),\n            self._rebalance\n        )\n\n    def _rebalance(self) -> None:\n        for equity in self._equities.values():\n            if not equity.roc.is_ready:\n                continue\n            score = equity.roc.current.value\n            if score < 0:\n                score = 0\n            equity.roc_percentile = PercentileRank(100)\n            equity.roc_percentile.update(score)\n        ranked = sorted(\n            [(equity, equity.roc_percentile.current.value) for equity in self._equities.values()],\n            key=lambda x: x[1],\n            reverse=True\n        )\n        for equity, _ in ranked[:5]:\n            target_weight = min(equity.roc_percentile.current.value * 10, 1) * self._weight\n            self.set_holdings(equity, target_weight)\n",
+    "source_sha256": "953f3ea8bcfa74ba337129fe21cdff2d33215b3ac87b4f2275937fd75ff6c259",
+    "started_at": "2026-12-07T06:32:26.484813+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {
+      "Equity": "$100,000.00",
+      "Fees": "-$0.00",
+      "Holdings": "$0.00",
+      "Net Profit": "$0.00",
+      "Probabilistic Sharpe Ratio": "0%",
+      "Return": "0.00 %",
+      "Unrealized": "$0.00",
+      "Volume": "$0.00"
+    },
+    "logs": [],
+    "qc_note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;MonthlyRotationAlgorithm&#039; object has no attribute &#039;_equities&#039;\n  at initialize\n    se",
+    "project_id": 40595340,
+    "compile_id": "aee3be73987d7a3d683739691e195a95-d3f7f6c944d9940fa5470107f6d534db",
+    "compile_created": {
+      "compileId": "aee3be73987d7a3d683739691e195a95-d3f7f6c944d9940fa5470107f6d534db",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40595340,
+      "signature": "d3f7f6c944d9940fa5470107f6d534db",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "aee3be73987d7a3d683739691e195a95-d3f7f6c944d9940fa5470107f6d534db",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40595340, with CompileID: aee3be73987d7a3d683739691e195a95-d3f7f6c944d9940fa5470107f6d534db, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40595340, with CompileID: aee3be73987d7a3d683739691e195a95-d3f7f6c944d9940fa5470107f6d534db, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "d4212d58aed733663e6f24b56b86cbc1",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "equity-monthly-roc-rotation_v01",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40595340,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "d4212d58aed733663e6f24b56b86cbc1",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 14
+        },
+        "backtestStart": "2026-12-07 06:32:30",
+        "backtestEnd": "2026-12-07 06:32:30",
+        "created": "2026-12-07 06:32:30",
+        "snapshotId": 40595342,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "equity-monthly-roc-rotation_v01",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40595340,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "d4212d58aed733663e6f24b56b86cbc1",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 14
+        },
+        "backtestStart": "2026-12-07 06:32:30",
+        "backtestEnd": "2026-12-07 06:32:30",
+        "created": "2026-12-07 06:32:30",
+        "snapshotId": 40595342,
+        "status": "Runtime Error",
+        "error": "2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;MonthlyRotationAlgorithm&#039; object has no attribute &#039;_equities&#039;\n  at initialize\n    self._equities[ticker] = equity\n    ^^^^^^^^^^^^^^\n in main.py: line 22\n &#039;MonthlyRotationAlgorithm&#039; object has no attribute &#039;_equities&#039;",
+        "stacktrace": "'MonthlyRotationAlgorithm' object has no attribute '_equities'\n  at initialize\n    self._equities[ticker] = equity\n    ^^^^^^^^^^^^^^\n in main.py: line 22\n 'MonthlyRotationAlgorithm' object has no attribute '_equities'",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {
+          "Equity": "$100,000.00",
+          "Fees": "-$0.00",
+          "Holdings": "$0.00",
+          "Net Profit": "$0.00",
+          "Probabilistic Sharpe Ratio": "0%",
+          "Return": "0.00 %",
+          "Unrealized": "$0.00",
+          "Volume": "$0.00"
+        },
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": [
+          {
+            "name": "PortfolioValueIsNotPositiveAnalysis",
+            "issue": "The portfolio equity dropped to zero or below.",
+            "sample": true,
+            "solutions": [
+              "Add extended market hours or reduce the data resolution to potentially reduce the impact of gaps between bars.",
+              "Reduce position sizes.",
+              "If you disabled margin calls, re-enable them. Margin calls may reduce your holdings enough to avoid the error.",
+              "Investigate if it's a data issue with one of the portfolio holdings that's cause the portfolio value to drop to <= 0."
+            ]
+          },
+          {
+            "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+            "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+            "sample": {
+              "pValue": 0.5
+            },
+            "solutions": [
+              "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+            ]
+          }
+        ],
+        "serverStatistics": {
+          "CPU Usage": "0.0%",
+          "Used RAM (MB)": "255",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-d4212d58aed733663e6f24b56b86cbc1",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:04"
+        }
+      },
+      "success": true
+    },
+    "error": "2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;MonthlyRotationAlgorithm&#039; object has no attribute &#039;_equities&#039;\n  at initialize\n    self._equities[ticker] = equity\n    ^^^^^^^^^^^^^^\n in main.py: line 22\n &#039;MonthlyRotationAlgorithm&#039; object has no attribute &#039;_equities&#039;",
+    "stacktrace": "'MonthlyRotationAlgorithm' object has no attribute '_equities'\n  at initialize\n    self._equities[ticker] = equity\n    ^^^^^^^^^^^^^^\n in main.py: line 22\n 'MonthlyRotationAlgorithm' object has no attribute '_equities'",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T06:33:11.925348+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;MonthlyRotationAlgorithm&#039; object has no attribute &#039;_equities&#039;\n  at initialize\n    se",
+  "total_orders": null
+}

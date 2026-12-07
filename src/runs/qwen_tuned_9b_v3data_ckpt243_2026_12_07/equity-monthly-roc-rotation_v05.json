@@ -1,0 +1,212 @@
+{
+  "prompt_id": "equity-monthly-roc-rotation_v05",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass EquitiesStaticTemplateAlgorithm(QCAlgorithm):\n    _weight = 1 / 3\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.\n        self.settings.automatic_indicator_warm_up = True\n        for ticker in [\"SPY\", \"EFA\", \"EEM\", \"AGG\", \"GLD\"]:\n            equity = self.add_equity(ticker)\n            equity.roc = self.roc(equity, 60, resolution=Resolution.DAILY)\n            # Alternatively, use a manual indicator.\n            # equity.roc = RateOfChange(60)\n            # self.warm_up_indicator(equity, equity.roc, Resolution.DAILY)\n            # self.register_indicator(equity, equity.roc, Resolution.DAILY)\n            self.plot_indicator(ticker, equity.roc)\n        self.schedule.on(\n            self.date_rules.month_start(\"SPY\"),\n            self.time_rules.after_market_open(\"SPY\", 1),\n            self._rebalance\n        )\n\n    def _rebalance(self) -> None:\n        for security in self.securities.values():\n            if not security.roc.is_ready:\n                continue\n            weight = self._weight * (1 if security.roc.current.value > 0 else -1)\n            if weight < 0:\n                weight = 0\n            if security.roc.current.value < 0:\n                weight = 0\n            self.set_holdings(security, weight)\n```",
+  "generated_at": "2026-12-07T06:15:22.395903+00:00",
+  "has_code": true,
+  "static_findings": [],
+  "note": "infrastructure: 'NoneType' object has no attribute 'get'",
+  "qc_evaluation": {
+    "status": "infrastructure_error",
+    "stage": "backtest",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass EquitiesStaticTemplateAlgorithm(QCAlgorithm):\n    _weight = 1 / 3\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        # automatic_indicator_warm_up only supports automatic indicators, not manual indicators.\n        self.settings.automatic_indicator_warm_up = True\n        for ticker in [\"SPY\", \"EFA\", \"EEM\", \"AGG\", \"GLD\"]:\n            equity = self.add_equity(ticker)\n            equity.roc = self.roc(equity, 60, resolution=Resolution.DAILY)\n            # Alternatively, use a manual indicator.\n            # equity.roc = RateOfChange(60)\n            # self.warm_up_indicator(equity, equity.roc, Resolution.DAILY)\n            # self.register_indicator(equity, equity.roc, Resolution.DAILY)\n            self.plot_indicator(ticker, equity.roc)\n        self.schedule.on(\n            self.date_rules.month_start(\"SPY\"),\n            self.time_rules.after_market_open(\"SPY\", 1),\n            self._rebalance\n        )\n\n    def _rebalance(self) -> None:\n        for security in self.securities.values():\n            if not security.roc.is_ready:\n                continue\n            weight = self._weight * (1 if security.roc.current.value > 0 else -1)\n            if weight < 0:\n                weight = 0\n            if security.roc.current.value < 0:\n                weight = 0\n            self.set_holdings(security, weight)\n",
+    "source_sha256": "7f18beee08b22c536af7cbcaacd845df4e8be9b33d8bd371e91a8034152d4537",
+    "started_at": "2026-12-07T06:35:06.617714+00:00",
+    "compile_errors": 0,
+    "runtime_errors": null,
+    "statistics": {},
+    "runtime_statistics": {},
+    "logs": [],
+    "qc_note": "infrastructure: 'NoneType' object has no attribute 'get'",
+    "project_id": 40595461,
+    "compile_id": "55aefa028c69776ef74eed252b77463b-07b4e1f317d6b8f249d842febc0d05ee",
+    "compile_created": {
+      "compileId": "55aefa028c69776ef74eed252b77463b-07b4e1f317d6b8f249d842febc0d05ee",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40595461,
+      "signature": "07b4e1f317d6b8f249d842febc0d05ee",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "55aefa028c69776ef74eed252b77463b-07b4e1f317d6b8f249d842febc0d05ee",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40595461, with CompileID: 55aefa028c69776ef74eed252b77463b-07b4e1f317d6b8f249d842febc0d05ee, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40595461, with CompileID: 55aefa028c69776ef74eed252b77463b-07b4e1f317d6b8f249d842febc0d05ee, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "7a8daf7c1caf1f332f053242cfd1f220",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "equity-monthly-roc-rotation_v05",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40595461,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "7a8daf7c1caf1f332f053242cfd1f220",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 16
+        },
+        "backtestStart": "2026-12-07 06:35:10",
+        "backtestEnd": "2026-12-07 06:35:10",
+        "created": "2026-12-07 06:35:10",
+        "snapshotId": 40595464,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": "",
+        "name": "equity-monthly-roc-rotation_v05",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40595461,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "7a8daf7c1caf1f332f053242cfd1f220",
+        "tradeableDates": 753,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 16
+        },
+        "backtestStart": "2022-01-01 00:00:00",
+        "backtestEnd": "2024-12-31 23:59:59",
+        "created": "2026-12-07 06:35:10",
+        "snapshotId": 40595464,
+        "status": "Completed.",
+        "error": null,
+        "stacktrace": null,
+        "progress": 1,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          },
+          "Drawdown": {
+            "name": "Drawdown"
+          },
+          "Portfolio Turnover": {
+            "name": "Portfolio Turnover"
+          },
+          "Exposure": {
+            "name": "Exposure"
+          },
+          "EFA": {
+            "name": "EFA"
+          },
+          "EEM": {
+            "name": "EEM"
+          },
+          "SPY": {
+            "name": "SPY"
+          },
+          "Capacity": {
+            "name": "Capacity"
+          },
+          "AGG": {
+            "name": "AGG"
+          },
+          "GLD": {
+            "name": "GLD"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {
+          "Equity": "$93,159.22",
+          "Fees": "-$20.63",
+          "Holdings": "$0.00",
+          "Net Profit": "$-6,840.78",
+          "Probabilistic Sharpe Ratio": "0.223%",
+          "Return": "-6.84 %",
+          "Unrealized": "$0.00",
+          "Volume": "$320,849.12"
+        },
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": [
+          {
+            "name": "PortfolioMarginUsageAnalysis",
+            "issue": "The algorithm sometimes only utilizes a small proportion of the margin available.",
+            "sample": "Number of days when the 3-day SMA of the margin usage drops below 50%: 210",
+            "solutions": [
+              "Adjust the strategy logic or position sizing to utilize more margin.",
+              "If the algorithm logic leads to periods of time when the portfolio sits in cash, consider holding a \"risk-free\" asset during these periods."
+            ]
+          }
+        ],
+        "serverStatistics": {
+          "CPU Usage": "212.2%",
+          "Used RAM (MB)": "334",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-7a8daf7c1caf1f332f053242cfd1f220",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:07"
+        }
+      },
+      "success": true
+    },
+    "error": "'NoneType' object has no attribute 'get'",
+    "error_type": "AttributeError",
+    "finished_at": "2026-12-07T06:35:26.393409+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": null,
+  "statistics": {},
+  "qc_note": "infrastructure: 'NoneType' object has no attribute 'get'"
+}

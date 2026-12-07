@@ -1,0 +1,309 @@
+{
+  "prompt_id": "option-iron-condor-spy_v06",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass OptionChainFullExample(QCAlgorithm):\n    _interest_rate_model = InterestRateProvider()\n    _last_ticket: OrderTicket = None\n\n    def initialize(self) -> None:\n        self.set_start_date(2024, 9, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.automatic_indicator_warm_up = True\n        self.universe_settings.minimum_time_in_universe = timedelta(0)\n\n        # Warm-up the option contracts as soon as it is added to the algorithm\n        self.settings.seed_initial_prices = True\n\n        # The interest rate model is used to calculate the theoretical option price\n        self._interest_rate_model = InterestRateProvider()\n        self.warm_up_indicator(self._interest_rate_model)\n\n        self._option_chain_symbol = Symbol.create_canonical_option(\"SPY\", Market.USA, \"?SPYW\")\n        self._option_right = OptionRight.CALL\n\n        # We can also narrow down the universe of options by adding filters\n        self._option_chain = self.add_option_chain(self._option_chain_symbol, self._get_option_chain_universe)\n\n        # Create a Scheduled Event to scan for trades every day at 9am\n        self.schedule.on(\n            self.date_rules.every_day(self._option_chain_symbol),\n            self.time_rules.after_market_open(self._option_chain_symbol, 1),\n            self._rebalance\n        )\n\n    def _get_option_chain_universe(self, chain: OptionChain) -> List[Symbol]:\n        # Filter for contracts expiring after 7 days\n        # Filter for contracts with strike between -10 and 10\n        # Filter for ATM calls and puts\n        expiry = min([x for x in chain.expiry_dates if x > self.time + timedelta(7)])\n        strikes = sorted([x for x in chain.strikes if -10 < x < 10])\n        atm = round(chain.universe_option.strikes[0], 2)\n\n        return [\n            Symbol.create_option(self._option_chain_symbol, expiry, strike, self._option_right)\n            for strike in strikes\n            if strike == atm\n        ]\n\n    def _rebalance(self) -> None:\n        # Get all tradable option contracts in the algorithm's universe\n        option_contract_list = [x for x in self._option_chain.selected_symbols if self.securities[x].is_tradable]\n\n        if not option_contract_list:\n            return\n\n        # Get the underlying symbol and its price\n        underlying = self.securities[Symbol.create_canonical_option(*[x for x in option_contract_list[:1]][0].option_chain.symbol)]\n        spot = underlying.price\n\n        # We will use a simplified pricing model that assumes a flat volatility surface\n        # For a more accurate representation of the volatility surface, use a VolatilitySurface\n        volatility = self._get_volatility(option_contract_list, spot)\n\n        # We will construct a butterfly spread using the selected contracts\n        # For simplicity, we will assume equal weightings across all legs\n        # We will also ensure that the total premium paid is less than 10% of the portfolio value\n        weight = min(1 / (len(option_contract_list) * 2), 0.1)\n\n        # Filter for contracts with delta between 0.1 and 0.9\n        # We will then select the contracts with the largest implied volatility\n        # This is a simplified version of the strategy and does not account for liquidity\n        filtered_option_contracts = [\n            x for x in option_contract_list\n            if 0.1 < self._get_delta(x, spot, volatility) < 0.9\n        ]\n        filtered_option_contracts = sorted(\n            filtered_option_contracts,\n            key=lambda x: self._get_implied_volatility(x, spot, volatility),\n            reverse=True\n        )[:len(option_contract_list) // 2]\n\n        # If we cannot find 2 contracts that satisfies the criteria, we will not place any order\n        if len(filtered_option_contracts) < 2:\n            return\n\n        # Place orders to buy 1 lot of the selected contracts\n        # We will not exercise the option even if it is in the money\n        # We will also not trade if the total premium is more than 10% of the portfolio value\n        for i in range(len(filtered_option_contracts) - 1):\n            j = i + 1\n            atm = round((filtered_option_contracts[i].strike + filtered_option_contracts[j].strike) / 2, 2)\n            contract = Symbol.create_option(self._option_chain_symbol, filtered_option_contracts[i].expiry, atm, self._option_right)\n            if not self.portfolio[contract].invested and self._get_total_portfolio_value() * weight > self._get_option_cost(filtered_option_contracts[i], filtered_option_contracts[j]):\n                self._last_ticket = self.buy(contract, 1)\n\n    def _get_delta(self, option: OptionContract, spot: float, iv: float = 0) -> float:\n        # We will use a simplified delta approximation that assumes a flat volatility surface\n        # For a more accurate representation, use a more sophisticated model\n        return DeltaApproximation.normal(spot, option.strike, option.expiry, option.right, iv)\n\n    def _get_implied_volatility(self, option: OptionContract, spot: float, ir: InterestRate = None) -> float:\n        # We will use a simplified IV approximation that assumes a flat volatility surface\n        # For a more accurate representation, use a more sophisticated model\n        return ImpliedVolatility.normal(option, spot, self._interest_rate_model, ir)\n\n    def _get_volatility(self, option_contract_list: List[OptionContract], spot: float) -> float:\n        # We will use a simplified volatility approximation that assumes a flat volatility surface\n        # For a more accurate representation, use a more sophisticated model\n        return round(sum([self._get_implied_volatility(option_contract, spot) for option_contract in option_contract_list]) / len(option_contract_list), 2)\n\n    def on_order_event(self, order_event: OrderEvent) -> None:\n        if order_event.status == OrderStatus.FILLED:\n            self._last_ticket = order_event.ticket\n```",
+  "generated_at": "2026-12-07T06:18:44.371834+00:00",
+  "has_code": true,
+  "static_findings": [
+    {
+      "code": "UNKNOWN_API",
+      "stage": "static",
+      "severity": "warning",
+      "detail": "_get_option_cost, _get_total_portfolio_value, add_option_chain"
+    },
+    {
+      "code": "NO_ORDERS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": ""
+    },
+    {
+      "code": "PROMPT_MISS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "iron_condor / iron condor"
+    },
+    {
+      "code": "PROMPT_MISS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "friday"
+    }
+  ],
+  "note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai; UNKNOWN_API: _get_option_cost, _get_total_portfolio_value, add_option_chain; NO_ORDERS; PROMPT_MISS: iron_condor / iron condor; PROMPT_MISS: friday",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass OptionChainFullExample(QCAlgorithm):\n    _interest_rate_model = InterestRateProvider()\n    _last_ticket: OrderTicket = None\n\n    def initialize(self) -> None:\n        self.set_start_date(2024, 9, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.automatic_indicator_warm_up = True\n        self.universe_settings.minimum_time_in_universe = timedelta(0)\n\n        # Warm-up the option contracts as soon as it is added to the algorithm\n        self.settings.seed_initial_prices = True\n\n        # The interest rate model is used to calculate the theoretical option price\n        self._interest_rate_model = InterestRateProvider()\n        self.warm_up_indicator(self._interest_rate_model)\n\n        self._option_chain_symbol = Symbol.create_canonical_option(\"SPY\", Market.USA, \"?SPYW\")\n        self._option_right = OptionRight.CALL\n\n        # We can also narrow down the universe of options by adding filters\n        self._option_chain = self.add_option_chain(self._option_chain_symbol, self._get_option_chain_universe)\n\n        # Create a Scheduled Event to scan for trades every day at 9am\n        self.schedule.on(\n            self.date_rules.every_day(self._option_chain_symbol),\n            self.time_rules.after_market_open(self._option_chain_symbol, 1),\n            self._rebalance\n        )\n\n    def _get_option_chain_universe(self, chain: OptionChain) -> List[Symbol]:\n        # Filter for contracts expiring after 7 days\n        # Filter for contracts with strike between -10 and 10\n        # Filter for ATM calls and puts\n        expiry = min([x for x in chain.expiry_dates if x > self.time + timedelta(7)])\n        strikes = sorted([x for x in chain.strikes if -10 < x < 10])\n        atm = round(chain.universe_option.strikes[0], 2)\n\n        return [\n            Symbol.create_option(self._option_chain_symbol, expiry, strike, self._option_right)\n            for strike in strikes\n            if strike == atm\n        ]\n\n    def _rebalance(self) -> None:\n        # Get all tradable option contracts in the algorithm's universe\n        option_contract_list = [x for x in self._option_chain.selected_symbols if self.securities[x].is_tradable]\n\n        if not option_contract_list:\n            return\n\n        # Get the underlying symbol and its price\n        underlying = self.securities[Symbol.create_canonical_option(*[x for x in option_contract_list[:1]][0].option_chain.symbol)]\n        spot = underlying.price\n\n        # We will use a simplified pricing model that assumes a flat volatility surface\n        # For a more accurate representation of the volatility surface, use a VolatilitySurface\n        volatility = self._get_volatility(option_contract_list, spot)\n\n        # We will construct a butterfly spread using the selected contracts\n        # For simplicity, we will assume equal weightings across all legs\n        # We will also ensure that the total premium paid is less than 10% of the portfolio value\n        weight = min(1 / (len(option_contract_list) * 2), 0.1)\n\n        # Filter for contracts with delta between 0.1 and 0.9\n        # We will then select the contracts with the largest implied volatility\n        # This is a simplified version of the strategy and does not account for liquidity\n        filtered_option_contracts = [\n            x for x in option_contract_list\n            if 0.1 < self._get_delta(x, spot, volatility) < 0.9\n        ]\n        filtered_option_contracts = sorted(\n            filtered_option_contracts,\n            key=lambda x: self._get_implied_volatility(x, spot, volatility),\n            reverse=True\n        )[:len(option_contract_list) // 2]\n\n        # If we cannot find 2 contracts that satisfies the criteria, we will not place any order\n        if len(filtered_option_contracts) < 2:\n            return\n\n        # Place orders to buy 1 lot of the selected contracts\n        # We will not exercise the option even if it is in the money\n        # We will also not trade if the total premium is more than 10% of the portfolio value\n        for i in range(len(filtered_option_contracts) - 1):\n            j = i + 1\n            atm = round((filtered_option_contracts[i].strike + filtered_option_contracts[j].strike) / 2, 2)\n            contract = Symbol.create_option(self._option_chain_symbol, filtered_option_contracts[i].expiry, atm, self._option_right)\n            if not self.portfolio[contract].invested and self._get_total_portfolio_value() * weight > self._get_option_cost(filtered_option_contracts[i], filtered_option_contracts[j]):\n                self._last_ticket = self.buy(contract, 1)\n\n    def _get_delta(self, option: OptionContract, spot: float, iv: float = 0) -> float:\n        # We will use a simplified delta approximation that assumes a flat volatility surface\n        # For a more accurate representation, use a more sophisticated model\n        return DeltaApproximation.normal(spot, option.strike, option.expiry, option.right, iv)\n\n    def _get_implied_volatility(self, option: OptionContract, spot: float, ir: InterestRate = None) -> float:\n        # We will use a simplified IV approximation that assumes a flat volatility surface\n        # For a more accurate representation, use a more sophisticated model\n        return ImpliedVolatility.normal(option, spot, self._interest_rate_model, ir)\n\n    def _get_volatility(self, option_contract_list: List[OptionContract], spot: float) -> float:\n        # We will use a simplified volatility approximation that assumes a flat volatility surface\n        # For a more accurate representation, use a more sophisticated model\n        return round(sum([self._get_implied_volatility(option_contract, spot) for option_contract in option_contract_list]) / len(option_contract_list), 2)\n\n    def on_order_event(self, order_event: OrderEvent) -> None:\n        if order_event.status == OrderStatus.FILLED:\n            self._last_ticket = order_event.ticket\n",
+    "source_sha256": "465ca01d336dd58708c8c302fb660b60c5ce4b6568c1df82730a6b3e539f006c",
+    "started_at": "2026-12-07T07:04:32.948633+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {},
+    "logs": [],
+    "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+    "project_id": 40596637,
+    "compile_id": "753e6b2972a06720315e93e32cdbf55c-c5cd07bc5b953e6d40a0c47d9eda2b67",
+    "compile_created": {
+      "compileId": "753e6b2972a06720315e93e32cdbf55c-c5cd07bc5b953e6d40a0c47d9eda2b67",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40596637,
+      "signature": "c5cd07bc5b953e6d40a0c47d9eda2b67",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "753e6b2972a06720315e93e32cdbf55c-c5cd07bc5b953e6d40a0c47d9eda2b67",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40596637, with CompileID: 753e6b2972a06720315e93e32cdbf55c-c5cd07bc5b953e6d40a0c47d9eda2b67, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40596637, with CompileID: 753e6b2972a06720315e93e32cdbf55c-c5cd07bc5b953e6d40a0c47d9eda2b67, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "b97675857c52001f8140417d588db957",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "option-iron-condor-spy_v06",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596637,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "b97675857c52001f8140417d588db957",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 0
+        },
+        "backtestStart": "2026-12-07 07:04:37",
+        "backtestEnd": "2026-12-07 07:04:37",
+        "created": "2026-12-07 07:04:37",
+        "snapshotId": 40596639,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "option-iron-condor-spy_v06",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596637,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "b97675857c52001f8140417d588db957",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 0
+        },
+        "backtestStart": "2026-12-07 07:04:37",
+        "backtestEnd": "2026-12-07 07:04:37",
+        "created": "2026-12-07 07:04:37",
+        "snapshotId": 40596639,
+        "status": "Runtime Error",
+        "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;InterestRate&#039; is not defined\n  at OptionChainFullExample\n    def _get_implied_volatility(self, option: OptionContract, spot: float, ir: InterestRate = None) -&gt; float:\n                                                                               ^^^^^^^^^^^^\n in main.py: line 102\n  at \n    class OptionChainFullExample(QCAlgorithm):\n in main.py: line 5\n name &#039;InterestRate&#039; is not defined Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;InterestRate&#039; is not defined\n  at OptionChainFullExample\n    def _get_implied_volatility(self, option: OptionContract, spot: float, ir: InterestRate = None) -&gt; float:\n                                                                               ^^^^^^^^^^^^\n in main.py: line 102\n  at \n    class OptionChainFullExample(QCAlgorithm):\n in main.py: line 5\n name &#039;InterestRate&#039; is not defined",
+        "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name 'InterestRate' is not defined\n  at OptionChainFullExample\n    def _get_implied_volatility(self, option: OptionContract, spot: float, ir: InterestRate = None) -> float:\n                                                                               ^^^^^^^^^^^^\n in main.py: line 102\n  at <module>\n    class OptionChainFullExample(QCAlgorithm):\n in main.py: line 5\n name 'InterestRate' is not defined",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null,
+        "serverStatistics": {
+          "CPU Usage": "0.0%",
+          "Used RAM (MB)": "237",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-b97675857c52001f8140417d588db957",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:03"
+        }
+      },
+      "success": true
+    },
+    "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;InterestRate&#039; is not defined\n  at OptionChainFullExample\n    def _get_implied_volatility(self, option: OptionContract, spot: float, ir: InterestRate = None) -&gt; float:\n                                                                               ^^^^^^^^^^^^\n in main.py: line 102\n  at \n    class OptionChainFullExample(QCAlgorithm):\n in main.py: line 5\n name &#039;InterestRate&#039; is not defined Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;InterestRate&#039; is not defined\n  at OptionChainFullExample\n    def _get_implied_volatility(self, option: OptionContract, spot: float, ir: InterestRate = None) -&gt; float:\n                                                                               ^^^^^^^^^^^^\n in main.py: line 102\n  at \n    class OptionChainFullExample(QCAlgorithm):\n in main.py: line 5\n name &#039;InterestRate&#039; is not defined",
+    "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name 'InterestRate' is not defined\n  at OptionChainFullExample\n    def _get_implied_volatility(self, option: OptionContract, spot: float, ir: InterestRate = None) -> float:\n                                                                               ^^^^^^^^^^^^\n in main.py: line 102\n  at <module>\n    class OptionChainFullExample(QCAlgorithm):\n in main.py: line 5\n name 'InterestRate' is not defined",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T07:05:18.379645+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "total_orders": null
+}

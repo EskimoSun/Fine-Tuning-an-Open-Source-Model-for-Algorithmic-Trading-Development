@@ -1,0 +1,284 @@
+{
+  "prompt_id": "equity-sixty-forty-portfolio_v05",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass PermanentPortfolioAlgorithm(QCAlgorithm):\n    _targets: list[PortfolioTarget] = []\n    _weight_by_symbol: dict[Symbol, float] = {}\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        self.universe_settings.resolution = Resolution.MINUTE\n        # Add universe of large-cap US Equities.\n        self._universe = self.add_universe(self.universe.etf(\"SPY\", self._etf_white_list))\n        # Create a Scheduled Event to rebalance the portfolio.\n        self.schedule.on(self.date_rules.quarter_start(), self.time_rules.after_market_open(\"SPY\", 1), self._rebalance)\n        # Set the target weights for the portfolio.\n        self._weight_by_symbol = {\n            \"SPY\": 0.6,\n            \"TLT\": 0.4\n        }\n        # Create a Scheduled Event to add the targets.\n        self.schedule.on(self.date_rules.year_start(), self.time_rules.after_market_open(\"SPY\", 1), self._create_targets)\n\n    def _etf_white_list(self, etf: ETFUniverse) -> list[Symbol]:\n        # Select all constituents of the ETF.\n        return [x for x in etf.constituents.values()]\n\n    def _create_targets(self) -> None:\n        # Filter for securities in the universe.\n        for symbol in self._universe.selected:\n            if self._weight_by_symbol.get(symbol):\n                # Create a new PortfolioTarget with the target weight.\n                self._targets.append(PortfolioTarget(symbol, self._weight_by_symbol[symbol]))\n\n    def _rebalance(self) -> None:\n        # Filter for securities in the universe.\n        for target in self._targets:\n            if target.symbol in self._universe.selected:\n                # Request the data for the target security.\n                self.history([target], 1, Resolution.MINUTE)\n            # Check if the target weight has drifted more than 5% from the target weight.\n            if self.portfolio[target.symbol].weight < (self._weight_by_symbol[target.symbol] - 0.05) or self.portfolio[target.symbol].weight > (self._weight_by_symbol[target.symbol] + 0.05):\n                # Set the target percentage to liquidate the position.\n                self.set_holdings(target, self._weight_by_symbol[target.symbol])\n```",
+  "generated_at": "2026-12-07T06:15:52.650230+00:00",
+  "has_code": true,
+  "static_findings": [],
+  "note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass PermanentPortfolioAlgorithm(QCAlgorithm):\n    _targets: list[PortfolioTarget] = []\n    _weight_by_symbol: dict[Symbol, float] = {}\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        self.universe_settings.resolution = Resolution.MINUTE\n        # Add universe of large-cap US Equities.\n        self._universe = self.add_universe(self.universe.etf(\"SPY\", self._etf_white_list))\n        # Create a Scheduled Event to rebalance the portfolio.\n        self.schedule.on(self.date_rules.quarter_start(), self.time_rules.after_market_open(\"SPY\", 1), self._rebalance)\n        # Set the target weights for the portfolio.\n        self._weight_by_symbol = {\n            \"SPY\": 0.6,\n            \"TLT\": 0.4\n        }\n        # Create a Scheduled Event to add the targets.\n        self.schedule.on(self.date_rules.year_start(), self.time_rules.after_market_open(\"SPY\", 1), self._create_targets)\n\n    def _etf_white_list(self, etf: ETFUniverse) -> list[Symbol]:\n        # Select all constituents of the ETF.\n        return [x for x in etf.constituents.values()]\n\n    def _create_targets(self) -> None:\n        # Filter for securities in the universe.\n        for symbol in self._universe.selected:\n            if self._weight_by_symbol.get(symbol):\n                # Create a new PortfolioTarget with the target weight.\n                self._targets.append(PortfolioTarget(symbol, self._weight_by_symbol[symbol]))\n\n    def _rebalance(self) -> None:\n        # Filter for securities in the universe.\n        for target in self._targets:\n            if target.symbol in self._universe.selected:\n                # Request the data for the target security.\n                self.history([target], 1, Resolution.MINUTE)\n            # Check if the target weight has drifted more than 5% from the target weight.\n            if self.portfolio[target.symbol].weight < (self._weight_by_symbol[target.symbol] - 0.05) or self.portfolio[target.symbol].weight > (self._weight_by_symbol[target.symbol] + 0.05):\n                # Set the target percentage to liquidate the position.\n                self.set_holdings(target, self._weight_by_symbol[target.symbol])\n",
+    "source_sha256": "754a5689a8c988e57b1f7eadfc0212444cff791e75057fa2ee4a3c8305af68fb",
+    "started_at": "2026-12-07T06:39:48.938817+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {},
+    "logs": [],
+    "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+    "project_id": 40595677,
+    "compile_id": "7a566b7353d82856f5498ddc8027e895-c08322381eac332ad2f10600cf663378",
+    "compile_created": {
+      "compileId": "7a566b7353d82856f5498ddc8027e895-c08322381eac332ad2f10600cf663378",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40595677,
+      "signature": "c08322381eac332ad2f10600cf663378",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "7a566b7353d82856f5498ddc8027e895-c08322381eac332ad2f10600cf663378",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40595677, with CompileID: 7a566b7353d82856f5498ddc8027e895-c08322381eac332ad2f10600cf663378, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40595677, with CompileID: 7a566b7353d82856f5498ddc8027e895-c08322381eac332ad2f10600cf663378, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "b2505d01abcf354ae34c0593f6e44162",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "equity-sixty-forty-portfolio_v05",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40595677,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "b2505d01abcf354ae34c0593f6e44162",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 9
+        },
+        "backtestStart": "2026-12-07 06:39:53",
+        "backtestEnd": "2026-12-07 06:39:53",
+        "created": "2026-12-07 06:39:53",
+        "snapshotId": 40595680,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "equity-sixty-forty-portfolio_v05",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40595677,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "b2505d01abcf354ae34c0593f6e44162",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 9
+        },
+        "backtestStart": "2026-12-07 06:39:53",
+        "backtestEnd": "2026-12-07 06:39:53",
+        "created": "2026-12-07 06:39:53",
+        "snapshotId": 40595680,
+        "status": "Runtime Error",
+        "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;ETFUniverse&#039; is not defined\n  at PermanentPortfolioAlgorithm\n    def _etf_white_list(self, etf: ETFUniverse) -&gt; list[Symbol]:\n                                   ^^^^^^^^^^^\n in main.py: line 27\n  at \n    class PermanentPortfolioAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;ETFUniverse&#039; is not defined Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;ETFUniverse&#039; is not defined\n  at PermanentPortfolioAlgorithm\n    def _etf_white_list(self, etf: ETFUniverse) -&gt; list[Symbol]:\n                                   ^^^^^^^^^^^\n in main.py: line 27\n  at \n    class PermanentPortfolioAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;ETFUniverse&#039; is not defined",
+        "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name 'ETFUniverse' is not defined\n  at PermanentPortfolioAlgorithm\n    def _etf_white_list(self, etf: ETFUniverse) -> list[Symbol]:\n                                   ^^^^^^^^^^^\n in main.py: line 27\n  at <module>\n    class PermanentPortfolioAlgorithm(QCAlgorithm):\n in main.py: line 5\n name 'ETFUniverse' is not defined",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null,
+        "serverStatistics": {
+          "CPU Usage": "0.0%",
+          "Used RAM (MB)": "202",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-b2505d01abcf354ae34c0593f6e44162",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:03"
+        }
+      },
+      "success": true
+    },
+    "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;ETFUniverse&#039; is not defined\n  at PermanentPortfolioAlgorithm\n    def _etf_white_list(self, etf: ETFUniverse) -&gt; list[Symbol]:\n                                   ^^^^^^^^^^^\n in main.py: line 27\n  at \n    class PermanentPortfolioAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;ETFUniverse&#039; is not defined Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;ETFUniverse&#039; is not defined\n  at PermanentPortfolioAlgorithm\n    def _etf_white_list(self, etf: ETFUniverse) -&gt; list[Symbol]:\n                                   ^^^^^^^^^^^\n in main.py: line 27\n  at \n    class PermanentPortfolioAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;ETFUniverse&#039; is not defined",
+    "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name 'ETFUniverse' is not defined\n  at PermanentPortfolioAlgorithm\n    def _etf_white_list(self, etf: ETFUniverse) -> list[Symbol]:\n                                   ^^^^^^^^^^^\n in main.py: line 27\n  at <module>\n    class PermanentPortfolioAlgorithm(QCAlgorithm):\n in main.py: line 5\n name 'ETFUniverse' is not defined",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T06:40:32.698049+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "total_orders": null
+}

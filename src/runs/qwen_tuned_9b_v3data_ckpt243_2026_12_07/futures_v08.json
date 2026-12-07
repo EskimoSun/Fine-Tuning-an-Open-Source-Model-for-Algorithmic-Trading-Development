@@ -1,0 +1,284 @@
+{
+  "prompt_id": "futures_v08",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass FutureRollingExample(QCAlgorithm):\n    _target_month_offset = 2\n\n    def initialize(self) -> None:\n        self.set_start_date(2024, 9, 1)\n        self.set_end_date(2024, 12, 31)\n        # Subscribe to the continuous Futures contract.\n        self._future = self.add_future(Futures.Indices.SP_500_E_MINI, continuous=True)\n        # Set the contract depth offset and extended market hours.\n        self._future.set_contract_depth_offset(0)\n        self._future.set_extended_market_hours(True)\n        # Set the rolling window period and the target month offset.\n        self._future.set_roll_period(200)\n        self._future.set_target_month_offset(self._target_month_offset)\n        # Create a Scheduled Event to trade at 9 AM.\n        self.schedule.on(\n            self.date_rules.every_day(self._future), \n            self.time_rules.at(9, 0), \n            self._on_schedule\n        )\n\n    def _on_schedule(self) -> None:\n        # Get the mapped contract which will be the best-matched contract on the schedule time.\n        mapped_contract = self._future.mapped_contract\n        if not mapped_contract:\n            return\n        # If we don't have a position in the mapped contract, trade 1 lot.\n        if not self.portfolio[mapped_contract].invested:\n            self.market_order(mapped_contract, 1)\n\n    def on_symbol_changed(self, changes: SymbolChangedEventList) -> None:\n        # The continuous symbol's underlying doesn't change, but its alias does.\n        for symbol, old_symbol in changes.additions.items():\n            if symbol != old_symbol and str(symbol.underlying) == str(old_symbol.underlying):\n                # Update the contract's alias so we can refer to it by its previous alias.\n                self._future.update_symbol(symbol, old_symbol)\n```",
+  "generated_at": "2026-12-07T06:20:17.826125+00:00",
+  "has_code": true,
+  "static_findings": [],
+  "note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass FutureRollingExample(QCAlgorithm):\n    _target_month_offset = 2\n\n    def initialize(self) -> None:\n        self.set_start_date(2024, 9, 1)\n        self.set_end_date(2024, 12, 31)\n        # Subscribe to the continuous Futures contract.\n        self._future = self.add_future(Futures.Indices.SP_500_E_MINI, continuous=True)\n        # Set the contract depth offset and extended market hours.\n        self._future.set_contract_depth_offset(0)\n        self._future.set_extended_market_hours(True)\n        # Set the rolling window period and the target month offset.\n        self._future.set_roll_period(200)\n        self._future.set_target_month_offset(self._target_month_offset)\n        # Create a Scheduled Event to trade at 9 AM.\n        self.schedule.on(\n            self.date_rules.every_day(self._future), \n            self.time_rules.at(9, 0), \n            self._on_schedule\n        )\n\n    def _on_schedule(self) -> None:\n        # Get the mapped contract which will be the best-matched contract on the schedule time.\n        mapped_contract = self._future.mapped_contract\n        if not mapped_contract:\n            return\n        # If we don't have a position in the mapped contract, trade 1 lot.\n        if not self.portfolio[mapped_contract].invested:\n            self.market_order(mapped_contract, 1)\n\n    def on_symbol_changed(self, changes: SymbolChangedEventList) -> None:\n        # The continuous symbol's underlying doesn't change, but its alias does.\n        for symbol, old_symbol in changes.additions.items():\n            if symbol != old_symbol and str(symbol.underlying) == str(old_symbol.underlying):\n                # Update the contract's alias so we can refer to it by its previous alias.\n                self._future.update_symbol(symbol, old_symbol)\n",
+    "source_sha256": "c3a09ce36851568a92cbc18ba732683981a9cc1b58ed9b99527a62decb50bc27",
+    "started_at": "2026-12-07T07:12:04.215409+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {},
+    "logs": [],
+    "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+    "project_id": 40596935,
+    "compile_id": "7ae4828cf85fd769f85e4cf313600b0e-68d773f762569b60fe0ce7540571088a",
+    "compile_created": {
+      "compileId": "7ae4828cf85fd769f85e4cf313600b0e-68d773f762569b60fe0ce7540571088a",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40596935,
+      "signature": "68d773f762569b60fe0ce7540571088a",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "7ae4828cf85fd769f85e4cf313600b0e-68d773f762569b60fe0ce7540571088a",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40596935, with CompileID: 7ae4828cf85fd769f85e4cf313600b0e-68d773f762569b60fe0ce7540571088a, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40596935, with CompileID: 7ae4828cf85fd769f85e4cf313600b0e-68d773f762569b60fe0ce7540571088a, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "ffb884178e6c1ef576d859451a7b89d3",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "futures_v08",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596935,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "ffb884178e6c1ef576d859451a7b89d3",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 10
+        },
+        "backtestStart": "2026-12-07 07:12:08",
+        "backtestEnd": "2026-12-07 07:12:08",
+        "created": "2026-12-07 07:12:08",
+        "snapshotId": 40596937,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "futures_v08",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596935,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "ffb884178e6c1ef576d859451a7b89d3",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 10
+        },
+        "backtestStart": "2026-12-07 07:12:08",
+        "backtestEnd": "2026-12-07 07:12:08",
+        "created": "2026-12-07 07:12:08",
+        "snapshotId": 40596937,
+        "status": "Runtime Error",
+        "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;SymbolChangedEventList&#039; is not defined\n  at FutureRollingExample\n    def on_symbol_changed(self, changes: SymbolChangedEventList) -&gt; None:\n                                         ^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 35\n  at \n    class FutureRollingExample(QCAlgorithm):\n in main.py: line 5\n name &#039;SymbolChangedEventList&#039; is not defined Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;SymbolChangedEventList&#039; is not defined\n  at FutureRollingExample\n    def on_symbol_changed(self, changes: SymbolChangedEventList) -&gt; None:\n                                         ^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 35\n  at \n    class FutureRollingExample(QCAlgorithm):\n in main.py: line 5\n name &#039;SymbolChangedEventList&#039; is not defined",
+        "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name 'SymbolChangedEventList' is not defined\n  at FutureRollingExample\n    def on_symbol_changed(self, changes: SymbolChangedEventList) -> None:\n                                         ^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 35\n  at <module>\n    class FutureRollingExample(QCAlgorithm):\n in main.py: line 5\n name 'SymbolChangedEventList' is not defined",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null,
+        "serverStatistics": {
+          "CPU Usage": "0.0%",
+          "Used RAM (MB)": "209",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-ffb884178e6c1ef576d859451a7b89d3",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:04"
+        }
+      },
+      "success": true
+    },
+    "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;SymbolChangedEventList&#039; is not defined\n  at FutureRollingExample\n    def on_symbol_changed(self, changes: SymbolChangedEventList) -&gt; None:\n                                         ^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 35\n  at \n    class FutureRollingExample(QCAlgorithm):\n in main.py: line 5\n name &#039;SymbolChangedEventList&#039; is not defined Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;SymbolChangedEventList&#039; is not defined\n  at FutureRollingExample\n    def on_symbol_changed(self, changes: SymbolChangedEventList) -&gt; None:\n                                         ^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 35\n  at \n    class FutureRollingExample(QCAlgorithm):\n in main.py: line 5\n name &#039;SymbolChangedEventList&#039; is not defined",
+    "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name 'SymbolChangedEventList' is not defined\n  at FutureRollingExample\n    def on_symbol_changed(self, changes: SymbolChangedEventList) -> None:\n                                         ^^^^^^^^^^^^^^^^^^^^^^\n in main.py: line 35\n  at <module>\n    class FutureRollingExample(QCAlgorithm):\n in main.py: line 5\n name 'SymbolChangedEventList' is not defined",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T07:12:50.944571+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "total_orders": null
+}

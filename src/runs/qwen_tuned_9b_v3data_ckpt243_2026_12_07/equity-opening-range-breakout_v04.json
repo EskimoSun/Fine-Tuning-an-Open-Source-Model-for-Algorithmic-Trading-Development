@@ -1,0 +1,284 @@
+{
+  "prompt_id": "equity-opening-range-breakout_v04",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass OneRBreakoutStopAlgorithm(QCAlgorithm):\n    _tolerance = 0.0015\n\n    def initialize(self) -> None:\n        self.set_start_date(2024, 9, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        self._spy = self.add_equity(\"SPY\", Resolution.MINUTE).symbol\n        self._one_r = OneR(self._spy, 30, resolution=Resolution.MINUTE)\n        self._one_r.updated += self._on_one_r_updated\n        self.schedule.on(\n            self.date_rules.every_day(self._spy),\n            self.time_rules.before_market_close(self._spy, 15, 55),\n            self._rebalance\n        )\n\n    def _on_one_r_updated(self, sender: object, updated_one_r: OneR) -> None:\n        if not self.portfolio[self._spy].invested:\n            if updated_one_r.is_breakout and not self._is_significant(unupdated_one_r := updated_one_r.previous):\n                self.set_holdings(self._spy, 1)\n            elif updated_one_r.is_breakdown and self._is_significant(unupdated_one_r):\n                self.set_holdings(self._spy, -1)\n\n    def _is_significant(self, one_r: OneR) -> bool:\n        return one_r.percentage > self._tolerance or one_r.percentage < -self._tolerance\n\n    def _rebalance(self) -> None:\n        if self.portfolio[self._spy].invested:\n            self.liquidate(self._spy)\n```",
+  "generated_at": "2026-12-07T06:16:59.901835+00:00",
+  "has_code": true,
+  "static_findings": [],
+  "note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass OneRBreakoutStopAlgorithm(QCAlgorithm):\n    _tolerance = 0.0015\n\n    def initialize(self) -> None:\n        self.set_start_date(2024, 9, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        self._spy = self.add_equity(\"SPY\", Resolution.MINUTE).symbol\n        self._one_r = OneR(self._spy, 30, resolution=Resolution.MINUTE)\n        self._one_r.updated += self._on_one_r_updated\n        self.schedule.on(\n            self.date_rules.every_day(self._spy),\n            self.time_rules.before_market_close(self._spy, 15, 55),\n            self._rebalance\n        )\n\n    def _on_one_r_updated(self, sender: object, updated_one_r: OneR) -> None:\n        if not self.portfolio[self._spy].invested:\n            if updated_one_r.is_breakout and not self._is_significant(unupdated_one_r := updated_one_r.previous):\n                self.set_holdings(self._spy, 1)\n            elif updated_one_r.is_breakdown and self._is_significant(unupdated_one_r):\n                self.set_holdings(self._spy, -1)\n\n    def _is_significant(self, one_r: OneR) -> bool:\n        return one_r.percentage > self._tolerance or one_r.percentage < -self._tolerance\n\n    def _rebalance(self) -> None:\n        if self.portfolio[self._spy].invested:\n            self.liquidate(self._spy)\n",
+    "source_sha256": "ca6acec1f7639f8be0ae361c2fad3a24503c0a8c5d25baf9f0140e79c1764547",
+    "started_at": "2026-12-07T06:49:52.269620+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {},
+    "logs": [],
+    "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+    "project_id": 40596093,
+    "compile_id": "d84d47920d72a6e58400ea64b01e7c3c-1281437f07dbc3296d15cd7a77300e3f",
+    "compile_created": {
+      "compileId": "d84d47920d72a6e58400ea64b01e7c3c-1281437f07dbc3296d15cd7a77300e3f",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40596093,
+      "signature": "1281437f07dbc3296d15cd7a77300e3f",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "d84d47920d72a6e58400ea64b01e7c3c-1281437f07dbc3296d15cd7a77300e3f",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40596093, with CompileID: d84d47920d72a6e58400ea64b01e7c3c-1281437f07dbc3296d15cd7a77300e3f, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40596093, with CompileID: d84d47920d72a6e58400ea64b01e7c3c-1281437f07dbc3296d15cd7a77300e3f, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "9bb87c2beba5b00820f22eda0944511a",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "equity-opening-range-breakout_v04",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596093,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "9bb87c2beba5b00820f22eda0944511a",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 12
+        },
+        "backtestStart": "2026-12-07 06:49:56",
+        "backtestEnd": "2026-12-07 06:49:56",
+        "created": "2026-12-07 06:49:56",
+        "snapshotId": 40596099,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "equity-opening-range-breakout_v04",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596093,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "9bb87c2beba5b00820f22eda0944511a",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 12
+        },
+        "backtestStart": "2026-12-07 06:49:56",
+        "backtestEnd": "2026-12-07 06:49:56",
+        "created": "2026-12-07 06:49:56",
+        "snapshotId": 40596099,
+        "status": "Runtime Error",
+        "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;OneR&#039; is not defined\n  at OneRBreakoutStopAlgorithm\n    def _on_one_r_updated(self, sender: object, updated_one_r: OneR) -&gt; None:\n                                                               ^^^^\n in main.py: line 22\n  at \n    class OneRBreakoutStopAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;OneR&#039; is not defined Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;OneR&#039; is not defined\n  at OneRBreakoutStopAlgorithm\n    def _on_one_r_updated(self, sender: object, updated_one_r: OneR) -&gt; None:\n                                                               ^^^^\n in main.py: line 22\n  at \n    class OneRBreakoutStopAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;OneR&#039; is not defined",
+        "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name 'OneR' is not defined\n  at OneRBreakoutStopAlgorithm\n    def _on_one_r_updated(self, sender: object, updated_one_r: OneR) -> None:\n                                                               ^^^^\n in main.py: line 22\n  at <module>\n    class OneRBreakoutStopAlgorithm(QCAlgorithm):\n in main.py: line 5\n name 'OneR' is not defined",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null,
+        "serverStatistics": {
+          "CPU Usage": "0.0%",
+          "Used RAM (MB)": "282",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-9bb87c2beba5b00820f22eda0944511a",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:04"
+        }
+      },
+      "success": true
+    },
+    "error": "Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;OneR&#039; is not defined\n  at OneRBreakoutStopAlgorithm\n    def _on_one_r_updated(self, sender: object, updated_one_r: OneR) -&gt; None:\n                                                               ^^^^\n in main.py: line 22\n  at \n    class OneRBreakoutStopAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;OneR&#039; is not defined Stack Trace: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name &#039;OneR&#039; is not defined\n  at OneRBreakoutStopAlgorithm\n    def _on_one_r_updated(self, sender: object, updated_one_r: OneR) -&gt; None:\n                                                               ^^^^\n in main.py: line 22\n  at \n    class OneRBreakoutStopAlgorithm(QCAlgorithm):\n in main.py: line 5\n name &#039;OneR&#039; is not defined",
+    "stacktrace": "During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/main.pyc. AlgorithmPythonWrapper(): name 'OneR' is not defined\n  at OneRBreakoutStopAlgorithm\n    def _on_one_r_updated(self, sender: object, updated_one_r: OneR) -> None:\n                                                               ^^^^\n in main.py: line 22\n  at <module>\n    class OneRBreakoutStopAlgorithm(QCAlgorithm):\n in main.py: line 5\n name 'OneR' is not defined",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T06:50:37.781304+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: Algorithm.Initialize() Error: During the algorithm initialization, the following exception has occurred: Loader.TryCreatePythonAlgorithm(): Unable to import python module ./cache/algorithm/project/mai",
+  "total_orders": null
+}

@@ -1,0 +1,40 @@
+{
+  "prompt_id": "equity-pairs-trading-cointegration_v06",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nimport numpy as np\nfrom AlgorithmImports import *\n# endregion\n\nclass KalmanFilterExample(QCAlgorithm):\n    _tolerance = 2\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        self._ko = self.add_equity(\"KO\", Resolution.MINUTE)\n        self._pep = self.add_equity(\"PEP\", Resolution.MINUTE)\n        self._beta = 0.8\n        self._alpha = 0.0\n        self._residual_std = 0.05\n        self._in arbitrage = False\n        self._arbitrage_target = 0.5\n        self._arbitrage_lag = 30\n        self._arbitrage_armed = False\n        self._arbitrage_armed_at = None\n        self._session_armed = False\n        self._session_armed_at = None\n        self._session_count = 0\n        self.set_warm_up(60, Resolution.DAILY)\n\n    def on_data(self, data: Slice) -> None:\n        if self.is_warming_up:\n            return\n        bar = (data.bars.get(self._ko) or data.bars.get(self._pep))\n        if not bar:\n            return\n        price = bar.close\n        self._ko.current.value = price\n        self._pep.current.value = price\n\n        if not self._session_armed:\n            self._session_armed = True\n            self._session_armed_at = self.time\n            self._session_count = 1\n            return\n\n        if self.time - self._session_armed_at >= timedelta(1):\n            self._session_armed = False\n            self._session_armed_at = None\n            self._session_count = 0\n\n        if self._session_count < self._arbitrage_lag:\n            self._session_count += 1\n            return\n\n        self._session_count = 0\n        self._arbitrage_target = self._beta * self._ko.value + self._alpha\n        self._arbitrage_armed = True\n        self._arbitrage_armed_at = self.time\n\n        if self.time - self._arbitrage_armed_at >= timedelta(1):\n            self._arbitrage_armed = False\n            self._arbitrage_armed_at = None\n\n    def on_warmup_finished(self) -> None:\n        self._estimate()\n        self.schedule.on(self.date_rules.every_day(), self.time_rules.at(9, 31), self._estimate)\n\n    def _estimate(self) -> None:\n        price = (self._ko.price + self._pep.price) / 2\n        predicted = self._beta * self._ko.value + self._alpha\n        residual = price - predicted\n        self._alpha = residual * self._residual_std\n        self._beta = self._beta + residual * self._residual_std * self._tolerance\n        self._residual_std = (self._residual_std * 0.95 + abs(residual) * 0.05)\n        self._arbitrage_target = self._beta * self._ko.value + self._alpha\n\n        if not self._in arbitrage:\n            if abs(self._arbitrage_target) > self._tolerance:\n                self._in arbitrage = True\n                self._arbitrage_target = np.sign(self._arbitrage_target) * self._arbitrage_target\n                self.set_holdings(self._ko, self._arbitrage_target)\n                self.set_holdings(self._pep, -self._arbitrage_target)\n        else:\n            if abs(self._arbitrage_target) < self._tolerance:\n                self._in arbitrage = False\n                self.liquidate()\n```",
+  "generated_at": "2026-12-07T06:17:48.564737+00:00",
+  "has_code": true,
+  "static_findings": [
+    {
+      "code": "SYNTAX_ERROR",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "line 19: invalid syntax"
+    }
+  ],
+  "note": "syntax: invalid syntax (main.py, line 19); SYNTAX_ERROR: line 19: invalid syntax",
+  "qc_evaluation": {
+    "status": "syntax_error",
+    "stage": "syntax",
+    "source": "# region imports\nimport numpy as np\nfrom AlgorithmImports import *\n# endregion\n\nclass KalmanFilterExample(QCAlgorithm):\n    _tolerance = 2\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.seed_initial_prices = True\n        self._ko = self.add_equity(\"KO\", Resolution.MINUTE)\n        self._pep = self.add_equity(\"PEP\", Resolution.MINUTE)\n        self._beta = 0.8\n        self._alpha = 0.0\n        self._residual_std = 0.05\n        self._in arbitrage = False\n        self._arbitrage_target = 0.5\n        self._arbitrage_lag = 30\n        self._arbitrage_armed = False\n        self._arbitrage_armed_at = None\n        self._session_armed = False\n        self._session_armed_at = None\n        self._session_count = 0\n        self.set_warm_up(60, Resolution.DAILY)\n\n    def on_data(self, data: Slice) -> None:\n        if self.is_warming_up:\n            return\n        bar = (data.bars.get(self._ko) or data.bars.get(self._pep))\n        if not bar:\n            return\n        price = bar.close\n        self._ko.current.value = price\n        self._pep.current.value = price\n\n        if not self._session_armed:\n            self._session_armed = True\n            self._session_armed_at = self.time\n            self._session_count = 1\n            return\n\n        if self.time - self._session_armed_at >= timedelta(1):\n            self._session_armed = False\n            self._session_armed_at = None\n            self._session_count = 0\n\n        if self._session_count < self._arbitrage_lag:\n            self._session_count += 1\n            return\n\n        self._session_count = 0\n        self._arbitrage_target = self._beta * self._ko.value + self._alpha\n        self._arbitrage_armed = True\n        self._arbitrage_armed_at = self.time\n\n        if self.time - self._arbitrage_armed_at >= timedelta(1):\n            self._arbitrage_armed = False\n            self._arbitrage_armed_at = None\n\n    def on_warmup_finished(self) -> None:\n        self._estimate()\n        self.schedule.on(self.date_rules.every_day(), self.time_rules.at(9, 31), self._estimate)\n\n    def _estimate(self) -> None:\n        price = (self._ko.price + self._pep.price) / 2\n        predicted = self._beta * self._ko.value + self._alpha\n        residual = price - predicted\n        self._alpha = residual * self._residual_std\n        self._beta = self._beta + residual * self._residual_std * self._tolerance\n        self._residual_std = (self._residual_std * 0.95 + abs(residual) * 0.05)\n        self._arbitrage_target = self._beta * self._ko.value + self._alpha\n\n        if not self._in arbitrage:\n            if abs(self._arbitrage_target) > self._tolerance:\n                self._in arbitrage = True\n                self._arbitrage_target = np.sign(self._arbitrage_target) * self._arbitrage_target\n                self.set_holdings(self._ko, self._arbitrage_target)\n                self.set_holdings(self._pep, -self._arbitrage_target)\n        else:\n            if abs(self._arbitrage_target) < self._tolerance:\n                self._in arbitrage = False\n                self.liquidate()\n",
+    "source_sha256": "259dbfb9a3bd0bfb0f90a801e965587e47211e9804c587f1a90e237c0206cb16",
+    "started_at": "2026-12-07T06:58:12.213049+00:00",
+    "compile_errors": 1,
+    "runtime_errors": null,
+    "statistics": {},
+    "runtime_statistics": {},
+    "logs": [],
+    "qc_note": "syntax: invalid syntax (main.py, line 19)",
+    "error": "invalid syntax (main.py, line 19)",
+    "line": 19,
+    "offset": 18,
+    "finished_at": "2026-12-07T06:58:12.214927+00:00"
+  },
+  "compile_errors": 1,
+  "runtime_errors": null,
+  "statistics": {},
+  "qc_note": "syntax: invalid syntax (main.py, line 19)"
+}

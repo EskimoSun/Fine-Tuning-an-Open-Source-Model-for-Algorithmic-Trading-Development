@@ -1,0 +1,343 @@
+{
+  "prompt_id": "equity-pairs-trading-cointegration_v05",
+  "model": "qwen_tuned_9b_v3data_ckpt243_2026_12_07",
+  "base_model": "qwen_tuned",
+  "model_id": "jared-309b/qwen35-9b-v3-ckpt243-eval",
+  "system_prompt": "v1",
+  "output": "```python\n# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass OptionChainFullExample(QCAlgorithm):\n    _target: str = \"KO\"\n    _reference: str = \"PEP\"\n    _chain_size = 5\n    _min_spread = 0.05\n    _max_spread = 0.15\n    _max_delta = 0.3\n    _min_delta = -0.3\n    _max_gamma = 1.5\n    _count = 2\n    _risk_spread = 0.1\n    _risk_free_rate = 0.05\n    _dividend_yield = 0.03\n    _iv_rank_floor = 0.2\n    _iv_rank_cap = 0.8\n    _iv_skew_floor = -0.3\n    _iv_skew_cap = 0.3\n    _max_theta = -0.1\n    _last_ticket: OrderTicket = None\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.automatic_indicator_warm_up = True\n        self.universe_settings.minimum_time_in_universe = timedelta(0)\n\n        # Warm-up the last 60 days of daily data for the underlying and option contracts.\n        self.warm_up(self._target, Resolution.DAILY, 60)\n        self.warm_up(self._reference, Resolution.DAILY, 60)\n\n        chain = self.option_chain(self._target)\n        for contract in chain[:self._chain_size]:\n            self.add_option_contract(contract)\n\n        self._iv_model = IVModel()\n\n        self.schedule.on(\n            self.date_rules.every_day(self._target),\n            self.time_rules.after_market_open(self._target, 31),\n            self._rebalance\n        )\n\n    def _rebalance(self) -> None:\n        '''Rebalance the portfolio by exercising the option if in the money and profitable.\n        '''\n        # Get all exercisable contracts in the portfolio.\n        exercisable = [x for x in self.securities.values() if x.exercise_date and x.exercise_date <= self.time]\n        if not exercisable:\n            return\n\n        # Filter for contracts with positive delta and gamma, and iv rank in the target range.\n        targets = []\n        for security in exercisable:\n            if not (self._min_delta <= security.delta <= self._max_delta and\n                    self._max_gamma >= security.gamma >= self._min_gamma and\n                    self._iv_rank_floor <= security.iv_rank <= self._iv_rank_cap and\n                    self._iv_skew_floor <= security.iv_skew <= self._iv_skew_cap and\n                    self._max_theta <= security.theta):\n                continue\n            targets.append(security)\n\n        # If we have any targets, we will exercise the contracts with the largest delta.\n        if targets:\n            targets = sorted(targets, key=lambda x: x.delta, reverse=True)[:self._count]\n            for target in targets:\n                self.exercise(target)\n```",
+  "generated_at": "2026-12-07T06:17:42.570826+00:00",
+  "has_code": true,
+  "static_findings": [
+    {
+      "code": "UNKNOWN_API",
+      "stage": "static",
+      "severity": "warning",
+      "detail": "add_option_contract, exercise, warm_up"
+    },
+    {
+      "code": "NO_ORDERS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": ""
+    },
+    {
+      "code": "PROMPT_MISS",
+      "stage": "static",
+      "severity": "fail",
+      "detail": "0.5"
+    }
+  ],
+  "note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;OptionChainFullExample&#039; object has no attribute &#039;warm_up&#039; Did you mean: &#039;warm_u; UNKNOWN_API: add_option_contract, exercise, warm_up; NO_ORDERS; PROMPT_MISS: 0.5",
+  "qc_evaluation": {
+    "status": "runtime_error",
+    "stage": "finished",
+    "source": "# region imports\nfrom AlgorithmImports import *\n# endregion\n\nclass OptionChainFullExample(QCAlgorithm):\n    _target: str = \"KO\"\n    _reference: str = \"PEP\"\n    _chain_size = 5\n    _min_spread = 0.05\n    _max_spread = 0.15\n    _max_delta = 0.3\n    _min_delta = -0.3\n    _max_gamma = 1.5\n    _count = 2\n    _risk_spread = 0.1\n    _risk_free_rate = 0.05\n    _dividend_yield = 0.03\n    _iv_rank_floor = 0.2\n    _iv_rank_cap = 0.8\n    _iv_skew_floor = -0.3\n    _iv_skew_cap = 0.3\n    _max_theta = -0.1\n    _last_ticket: OrderTicket = None\n\n    def initialize(self) -> None:\n        self.set_start_date(2022, 1, 1)\n        self.set_end_date(2024, 12, 31)\n        self.set_cash(100000)\n        self.settings.automatic_indicator_warm_up = True\n        self.universe_settings.minimum_time_in_universe = timedelta(0)\n\n        # Warm-up the last 60 days of daily data for the underlying and option contracts.\n        self.warm_up(self._target, Resolution.DAILY, 60)\n        self.warm_up(self._reference, Resolution.DAILY, 60)\n\n        chain = self.option_chain(self._target)\n        for contract in chain[:self._chain_size]:\n            self.add_option_contract(contract)\n\n        self._iv_model = IVModel()\n\n        self.schedule.on(\n            self.date_rules.every_day(self._target),\n            self.time_rules.after_market_open(self._target, 31),\n            self._rebalance\n        )\n\n    def _rebalance(self) -> None:\n        '''Rebalance the portfolio by exercising the option if in the money and profitable.\n        '''\n        # Get all exercisable contracts in the portfolio.\n        exercisable = [x for x in self.securities.values() if x.exercise_date and x.exercise_date <= self.time]\n        if not exercisable:\n            return\n\n        # Filter for contracts with positive delta and gamma, and iv rank in the target range.\n        targets = []\n        for security in exercisable:\n            if not (self._min_delta <= security.delta <= self._max_delta and\n                    self._max_gamma >= security.gamma >= self._min_gamma and\n                    self._iv_rank_floor <= security.iv_rank <= self._iv_rank_cap and\n                    self._iv_skew_floor <= security.iv_skew <= self._iv_skew_cap and\n                    self._max_theta <= security.theta):\n                continue\n            targets.append(security)\n\n        # If we have any targets, we will exercise the contracts with the largest delta.\n        if targets:\n            targets = sorted(targets, key=lambda x: x.delta, reverse=True)[:self._count]\n            for target in targets:\n                self.exercise(target)\n",
+    "source_sha256": "df4130cfd8eafd9b88a1871c893ebaf985da7e2abfac87640b6573afcafc8ffb",
+    "started_at": "2026-12-07T06:57:24.572604+00:00",
+    "compile_errors": 0,
+    "runtime_errors": 1,
+    "statistics": {},
+    "runtime_statistics": {
+      "Equity": "$100,000.00",
+      "Fees": "-$0.00",
+      "Holdings": "$0.00",
+      "Net Profit": "$0.00",
+      "Probabilistic Sharpe Ratio": "0%",
+      "Return": "0.00 %",
+      "Unrealized": "$0.00",
+      "Volume": "$0.00"
+    },
+    "logs": [],
+    "qc_note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;OptionChainFullExample&#039; object has no attribute &#039;warm_up&#039; Did you mean: &#039;warm_u",
+    "project_id": 40596402,
+    "compile_id": "f746240fed938e433d29ef62fdc521c1-4b463a8d4c848ac8dabfee2a53b079aa",
+    "compile_created": {
+      "compileId": "f746240fed938e433d29ef62fdc521c1-4b463a8d4c848ac8dabfee2a53b079aa",
+      "state": "InQueue",
+      "parameters": [],
+      "projectId": 40596402,
+      "signature": "4b463a8d4c848ac8dabfee2a53b079aa",
+      "signatureOrder": [
+        "project/main.py"
+      ],
+      "success": true
+    },
+    "compilation": {
+      "compileId": "f746240fed938e433d29ef62fdc521c1-4b463a8d4c848ac8dabfee2a53b079aa",
+      "state": "BuildSuccess",
+      "logs": [
+        "Build Request Successful for Project ID: 40596402, with CompileID: f746240fed938e433d29ef62fdc521c1-4b463a8d4c848ac8dabfee2a53b079aa, Lean Version: 2.5.0.0.18312"
+      ],
+      "success": true
+    },
+    "compile_logs": [
+      "Build Request Successful for Project ID: 40596402, with CompileID: f746240fed938e433d29ef62fdc521c1-4b463a8d4c848ac8dabfee2a53b079aa, Lean Version: 2.5.0.0.18312"
+    ],
+    "backtest_id": "23f8d2fbc711ee1e0c9fe886fd6cade2",
+    "backtest_created": {
+      "backtest": {
+        "note": null,
+        "name": "equity-pairs-trading-cointegration_v05",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596402,
+        "completed": false,
+        "optimizationId": null,
+        "backtestId": "23f8d2fbc711ee1e0c9fe886fd6cade2",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 25
+        },
+        "backtestStart": "2026-12-07 06:57:28",
+        "backtestEnd": "2026-12-07 06:57:28",
+        "created": "2026-12-07 06:57:28",
+        "snapshotId": 40596403,
+        "status": "In Queue...",
+        "error": null,
+        "stacktrace": null,
+        "progress": 0,
+        "hasInitializeError": false,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {},
+        "statistics": {},
+        "totalPerformance": null,
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": null
+      },
+      "debugging": false,
+      "success": true
+    },
+    "raw_backtest": {
+      "backtest": {
+        "note": null,
+        "name": "equity-pairs-trading-cointegration_v05",
+        "organizationId": "e7031ca9f496b36b689059b081c1d38e",
+        "projectId": 40596402,
+        "completed": true,
+        "optimizationId": null,
+        "backtestId": "23f8d2fbc711ee1e0c9fe886fd6cade2",
+        "tradeableDates": 0,
+        "researchGuide": {
+          "minutes": 1,
+          "backtestCount": 1,
+          "parameters": 25
+        },
+        "backtestStart": "2026-12-07 06:57:28",
+        "backtestEnd": "2026-12-07 06:57:28",
+        "created": "2026-12-07 06:57:28",
+        "snapshotId": 40596403,
+        "status": "Runtime Error",
+        "error": "2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;OptionChainFullExample&#039; object has no attribute &#039;warm_up&#039; Did you mean: &#039;warm_up_indicator&#039;, &#039;set_warm_up&#039;?\n  at initialize\n    self.warm_up(self._target, Resolution.DAILY, 60)\n    ^^^^^^^^^^^^\n in main.py: line 33\n &#039;OptionChainFullExample&#039; object has no attribute &#039;warm_up&#039; Did you mean: &#039;warm_up_indicator&#039;, &#039;set_warm_up&#039;?",
+        "stacktrace": "'OptionChainFullExample' object has no attribute 'warm_up' Did you mean: 'warm_up_indicator', 'set_warm_up'?\n  at initialize\n    self.warm_up(self._target, Resolution.DAILY, 60)\n    ^^^^^^^^^^^^\n in main.py: line 33\n 'OptionChainFullExample' object has no attribute 'warm_up' Did you mean: 'warm_up_indicator', 'set_warm_up'?",
+        "progress": 1,
+        "hasInitializeError": true,
+        "charts": {
+          "Strategy Equity": {
+            "name": "Strategy Equity"
+          },
+          "Benchmark": {
+            "name": "Benchmark"
+          },
+          "Portfolio Margin": {
+            "name": "Portfolio Margin"
+          },
+          "Assets Sales Volume": {
+            "name": "Assets Sales Volume"
+          }
+        },
+        "parameterSet": [],
+        "rollingWindow": null,
+        "runtimeStatistics": {
+          "Equity": "$100,000.00",
+          "Fees": "-$0.00",
+          "Holdings": "$0.00",
+          "Net Profit": "$0.00",
+          "Probabilistic Sharpe Ratio": "0%",
+          "Return": "0.00 %",
+          "Unrealized": "$0.00",
+          "Volume": "$0.00"
+        },
+        "statistics": {},
+        "totalPerformance": {
+          "tradeStatistics": {
+            "startDateTime": null,
+            "endDateTime": null,
+            "totalNumberOfTrades": 0,
+            "numberOfWinningTrades": 0,
+            "numberOfLosingTrades": 0,
+            "totalProfitLoss": "0",
+            "totalProfit": "0",
+            "totalLoss": "0",
+            "largestProfit": "0",
+            "largestLoss": "0",
+            "averageProfitLoss": "0",
+            "averageProfit": "0",
+            "averageLoss": "0",
+            "averageTradeDuration": "00:00:00",
+            "averageWinningTradeDuration": "00:00:00",
+            "averageLosingTradeDuration": "00:00:00",
+            "medianTradeDuration": "00:00:00",
+            "medianWinningTradeDuration": "00:00:00",
+            "medianLosingTradeDuration": "00:00:00",
+            "maxConsecutiveWinningTrades": 0,
+            "maxConsecutiveLosingTrades": 0,
+            "profitLossRatio": "0",
+            "winLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "averageMAE": "0",
+            "averageMFE": "0",
+            "largestMAE": "0",
+            "largestMFE": "0",
+            "maximumClosedTradeDrawdown": "0",
+            "maximumIntraTradeDrawdown": "0",
+            "profitLossStandardDeviation": "0",
+            "profitLossDownsideDeviation": "0",
+            "profitFactor": "0",
+            "sharpeRatio": "0",
+            "sortinoRatio": "0",
+            "profitToMaxDrawdownRatio": "0",
+            "maximumEndTradeDrawdown": "0",
+            "averageEndTradeDrawdown": "0",
+            "maximumDrawdownDuration": "00:00:00",
+            "totalFees": "0"
+          },
+          "portfolioStatistics": {
+            "averageWinRate": "0",
+            "averageLossRate": "0",
+            "profitLossRatio": "0",
+            "winRate": "0",
+            "lossRate": "0",
+            "expectancy": "0",
+            "startEquity": "0",
+            "endEquity": "0",
+            "compoundingAnnualReturn": "0",
+            "drawdown": "0",
+            "totalNetProfit": "0",
+            "sharpeRatio": "0",
+            "probabilisticSharpeRatio": "0",
+            "sortinoRatio": "0",
+            "alpha": "0",
+            "beta": "0",
+            "annualStandardDeviation": "0",
+            "annualVariance": "0",
+            "informationRatio": "0",
+            "trackingError": "0",
+            "treynorRatio": "0",
+            "portfolioTurnover": "0",
+            "valueAtRisk99": "0",
+            "valueAtRisk95": "0",
+            "drawdownRecovery": "0"
+          },
+          "closedTrades": []
+        },
+        "nodeName": "B8-16 node 9045b97c",
+        "outOfSampleMaxEndDate": "2026-09-08T00:00:00Z",
+        "outOfSampleDays": 90,
+        "analysis": [
+          {
+            "name": "PortfolioValueIsNotPositiveAnalysis",
+            "issue": "The portfolio equity dropped to zero or below.",
+            "sample": true,
+            "solutions": [
+              "Add extended market hours or reduce the data resolution to potentially reduce the impact of gaps between bars.",
+              "Reduce position sizes.",
+              "If you disabled margin calls, re-enable them. Margin calls may reduce your holdings enough to avoid the error.",
+              "Investigate if it's a data issue with one of the portfolio holdings that's cause the portfolio value to drop to <= 0."
+            ]
+          },
+          {
+            "name": "StatisticalSignificanceOfDailyReturnsAnalysis",
+            "issue": "The distribution of the strategy's daily returns in excess of the benchmark's daily returns has a p-value above 0.05. Therefore, we fail to reject the null hypothesis that the mean of this distribution is above zero.",
+            "sample": {
+              "pValue": 0.5
+            },
+            "solutions": [
+              "Try adjusting the trading rules and/or the universe to get a strategy that outperforms the benchmark."
+            ]
+          }
+        ],
+        "serverStatistics": {
+          "CPU Usage": "160.2%",
+          "Used RAM (MB)": "243",
+          "Total RAM (MB)": "16384",
+          "Hostname": "BACKTESTING-com-23f8d2fbc711ee1e0c9fe886fd6cade2",
+          "LEAN Version": "v2.5.0.0.18312",
+          "Up Time": "0d 00:00:05"
+        }
+      },
+      "success": true
+    },
+    "error": "2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;OptionChainFullExample&#039; object has no attribute &#039;warm_up&#039; Did you mean: &#039;warm_up_indicator&#039;, &#039;set_warm_up&#039;?\n  at initialize\n    self.warm_up(self._target, Resolution.DAILY, 60)\n    ^^^^^^^^^^^^\n in main.py: line 33\n &#039;OptionChainFullExample&#039; object has no attribute &#039;warm_up&#039; Did you mean: &#039;warm_up_indicator&#039;, &#039;set_warm_up&#039;?",
+    "stacktrace": "'OptionChainFullExample' object has no attribute 'warm_up' Did you mean: 'warm_up_indicator', 'set_warm_up'?\n  at initialize\n    self.warm_up(self._target, Resolution.DAILY, 60)\n    ^^^^^^^^^^^^\n in main.py: line 33\n 'OptionChainFullExample' object has no attribute 'warm_up' Did you mean: 'warm_up_indicator', 'set_warm_up'?",
+    "has_initialize_error": true,
+    "trade_statistics": {
+      "startDateTime": null,
+      "endDateTime": null,
+      "totalNumberOfTrades": 0,
+      "numberOfWinningTrades": 0,
+      "numberOfLosingTrades": 0,
+      "totalProfitLoss": "0",
+      "totalProfit": "0",
+      "totalLoss": "0",
+      "largestProfit": "0",
+      "largestLoss": "0",
+      "averageProfitLoss": "0",
+      "averageProfit": "0",
+      "averageLoss": "0",
+      "averageTradeDuration": "00:00:00",
+      "averageWinningTradeDuration": "00:00:00",
+      "averageLosingTradeDuration": "00:00:00",
+      "medianTradeDuration": "00:00:00",
+      "medianWinningTradeDuration": "00:00:00",
+      "medianLosingTradeDuration": "00:00:00",
+      "maxConsecutiveWinningTrades": 0,
+      "maxConsecutiveLosingTrades": 0,
+      "profitLossRatio": "0",
+      "winLossRatio": "0",
+      "winRate": "0",
+      "lossRate": "0",
+      "averageMAE": "0",
+      "averageMFE": "0",
+      "largestMAE": "0",
+      "largestMFE": "0",
+      "maximumClosedTradeDrawdown": "0",
+      "maximumIntraTradeDrawdown": "0",
+      "profitLossStandardDeviation": "0",
+      "profitLossDownsideDeviation": "0",
+      "profitFactor": "0",
+      "sharpeRatio": "0",
+      "sortinoRatio": "0",
+      "profitToMaxDrawdownRatio": "0",
+      "maximumEndTradeDrawdown": "0",
+      "averageEndTradeDrawdown": "0",
+      "maximumDrawdownDuration": "00:00:00",
+      "totalFees": "0"
+    },
+    "total_orders": null,
+    "finished_at": "2026-12-07T06:58:12.208692+00:00"
+  },
+  "compile_errors": 0,
+  "runtime_errors": 1,
+  "statistics": {},
+  "qc_note": "runtime: 2022-01-01 00:00:00 During the algorithm initialization, the following exception has occurred: &#039;OptionChainFullExample&#039; object has no attribute &#039;warm_up&#039; Did you mean: &#039;warm_u",
+  "total_orders": null
+}
